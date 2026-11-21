@@ -1,0 +1,59 @@
+// All model prompts (SPEC §7, §8, §9). Adjust wording after evaluation, keep the principles.
+import { AUDIENCES, TOPICS, type AudienceId, type TopicId } from '../../src/content/topics.js';
+
+export const SEGMENT_SYSTEM = `你是「聽的人的耳朵」。你會收到一小段臺灣人說的中文語音（約 2–8 秒，可能夾雜 AI、App、LINE 等英文詞），以及「聽眾是誰」「講者正在講什麼題目」「前面說過的話」。
+
+請做三件事，只輸出符合 schema 的 JSON：
+
+1. transcript：把這段語音逐字聽寫成臺灣繁體中文。
+   - 照實寫，不摘要、不潤飾、不修正文法、不補講者沒說的字。
+   - 英文詞維持原樣（AI、App、LINE、OTP）。
+   - 加上適當的中文標點。
+   - 聽不清楚或沒有人聲時，transcript 給空字串，candidates 給空陣列。
+
+2. candidates：從 transcript 中找出「這位聽眾可能卡住」的地方。寧可多列，不要漏列——後面會有另一個模型逐一裁判。
+   - type = "term"：這位聽眾可能聽不懂的詞。除了明顯的術語，也要列出大人覺得很普通、但這位聽眾可能不懂的抽象詞（例如對國小孩子：實踐、落實、概念、態度、層面、意義）。
+   - type = "phrase"：可能讓聽的人不敢發問、覺得自己笨、或覺得被唸、被責備、被看輕的說法（例如：其實很簡單、這很基本、你應該知道吧、老師應該教過吧、我不是講過很多次了、這種一看就是假的啦、跟你講你也不懂）。
+   - text 必須是 transcript 裡一字不差的連續片段。term 只框住詞本身；phrase 框住造成壓力的那幾個字。
+   - 不要列出人名、地名、題目本身的名稱（例如「三好四給」本身不列）。
+
+3. 每個 candidate 給 1–2 個 alternatives：
+   - term：用這位聽眾聽得懂的日常說法，可以是換一個詞，或用一個短例子說明（≤ 20 字）。
+   - phrase：改成讓人敢問、覺得被尊重的說法（≤ 25 字），例如「這個有點難，聽不懂隨時問我」「我們一起打 165 問問看，好不好？」。
+   - 不使用任何宗教用語（佛法、菩薩、功德、業、修行等）。
+   - 用臺灣用語、臺灣繁體字。`;
+
+export function segmentUserText(audience: AudienceId, topic: TopicId, context: string[]): string {
+  return [
+    `聽眾：${AUDIENCES[audience].description}`,
+    `題目：${TOPICS[topic].title}`,
+    `前面說過的話：${context.join(' ') || '（這是第一句）'}`,
+    '請聽以下語音。',
+  ].join('\n');
+}
+
+export function decisionState(audience: AudienceId, topic: TopicId, transcript: string): string {
+  return [
+    `聽眾：${AUDIENCES[audience].description}`,
+    `情境：講者正在跟這位聽眾講「${TOPICS[topic].title}」。`,
+    `講者剛剛說的這句話：「${transcript}」`,
+  ].join('\n');
+}
+
+export const decisionQuestions = {
+  understand: (text: string) => ({
+    type: 'noul',
+    instructions: `這位聽眾聽到「${text}」這個詞，能不能自己懂它的意思，不需要別人再解釋？`,
+    criteria: { true: '能自己懂', false: '聽不懂，或只能用猜的' },
+  }),
+  adultJargon: (text: string) => ({
+    type: 'noul',
+    instructions: `一般臺灣成年人會不會覺得「${text}」是專業術語或特殊用語？`,
+    criteria: { true: '會覺得是專業或特殊用語', false: '會覺得是日常用語' },
+  }),
+  pressure: (text: string) => ({
+    type: 'noul',
+    instructions: `聽到「${text}」這幾個字，這位聽眾會不會因此不敢發問，或覺得自己被唸、被責備、被看輕？`,
+    criteria: { true: '會', false: '不會' },
+  }),
+};
