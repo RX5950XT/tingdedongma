@@ -28,3 +28,7 @@ dist-ssr
 .env*.local
 .vercel
 eval/phase0/
+
+.vercel
+.env*
+!.env.example
