@@ -7,8 +7,8 @@ export const config = {
   apiKey: () => env('OPENROUTER_API_KEY'),
   appUrl: () => env('APP_URL', 'http://localhost:5173'),
   models: () => ({
-    asr: env('MODEL_ASR', 'google/gemini-3.5-flash-lite'),
-    asrFallback: env('MODEL_ASR_FALLBACK', 'google/gemini-3.1-flash-lite'),
+    asr: env('MODEL_ASR', 'google/gemini-3.1-flash-lite'),
+    asrFallback: env('MODEL_ASR_FALLBACK', 'google/gemini-3.5-flash-lite'),
     decider: env('MODEL_DECIDER', 'baseten/groundhog-1'),
     report: env('MODEL_REPORT', 'google/gemini-4-hydrogen'),
     tts: env('MODEL_TTS', 'google/gemini-3.8-flash-lite-tts'),

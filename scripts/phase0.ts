@@ -141,15 +141,16 @@ async function probeAsr(clips: string[]) {
 
 // ---------- 4. Decisions ----------
 async function probeDecisions() {
-  md.push('## 3. Decisions', '', '| 模型 | data_collection:deny | 結果 | 延遲 ms | 成本 USD | 實踐 pNot | 身口意 pNot | 身口意 adult | 其實很簡單 pressure | 喜歡 pNot（負例） |', '|---|---|---|---|---|---|---|---|---|---|');
+  md.push('## 3. Decisions', '', '| 模型 | data_collection:deny | 結果 | 延遲 ms | 成本 USD | 實踐 pNot | 身口意 pNot | 身口意 adult | 其實很簡單 pressure | 老師應該教過吧 pressure | 喜歡 pNot（負例） |', '|---|---|---|---|---|---|---|---|---|---|---|');
   const body = (model: string, privacy: boolean) => ({
     model,
-    state: decisionState('child', 'sanhao', '三好四給其實很簡單，就是身口意的實踐。我很喜歡幫助別人。'),
+    state: decisionState('child', 'sanhao', '三好四給其實很簡單，就是身口意的實踐。這個你們老師應該教過吧？我很喜歡幫助別人。'),
     questions: {
       t0_understand: decisionQuestions.understand('實踐'),
       t1_understand: decisionQuestions.understand('身口意'),
       t1_adultjargon: decisionQuestions.adultJargon('身口意'),
       p0_pressure: decisionQuestions.pressure('其實很簡單'),
+      p1_pressure: decisionQuestions.pressure('你們老師應該教過吧'),
       t2_understand: decisionQuestions.understand('喜歡'),
     },
     ...(privacy ? { provider: { data_collection: 'deny' } } : {}),
@@ -163,9 +164,9 @@ async function probeDecisions() {
       try {
         const r = await decisions(body(model, privacy), 15_000);
         const a = r.answers as Record<string, unknown>;
-        md.push(`| ${model} | ${privacy ? '有' : '無'} | OK | ${r.ms} | ${r.cost.toFixed(7)} | ${n(a, 't0_understand', true)} | ${n(a, 't1_understand', true)} | ${n(a, 't1_adultjargon')} | ${n(a, 'p0_pressure')} | ${n(a, 't2_understand', true)} |`);
+        md.push(`| ${model} | ${privacy ? '有' : '無'} | OK | ${r.ms} | ${r.cost.toFixed(7)} | ${n(a, 't0_understand', true)} | ${n(a, 't1_understand', true)} | ${n(a, 't1_adultjargon')} | ${n(a, 'p0_pressure')} | ${n(a, 'p1_pressure')} | ${n(a, 't2_understand', true)} |`);
       } catch (e) {
-        md.push(`| ${model} | ${privacy ? '有' : '無'} | ✗ ${errMsg(e)} | | | | | | | |`);
+        md.push(`| ${model} | ${privacy ? '有' : '無'} | ✗ ${errMsg(e)} | | | | | | | | |`);
       }
     }
   }

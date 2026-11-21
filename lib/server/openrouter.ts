@@ -51,11 +51,21 @@ export async function chat(body: Record<string, unknown>, timeoutMs = 10_000): P
   const json = (await res.json()) as {
     model?: string;
     choices?: { message?: { content?: string } }[];
-    usage?: { cost?: number };
+    usage?: Usage;
   };
   const content = json.choices?.[0]?.message?.content;
   if (typeof content !== 'string') throw new UpstreamError(502, 'chat: empty content');
-  return { content, model: json.model ?? '', cost: json.usage?.cost ?? 0, ms: Date.now() - t0 };
+  return { content, model: json.model ?? '', cost: costOf(json.usage), ms: Date.now() - t0 };
+}
+
+interface Usage {
+  cost?: number;
+  cost_details?: { upstream_inference_cost?: number };
+}
+
+/** BYOK requests report cost 0 and put the provider-billed amount in upstream_inference_cost; count both. */
+function costOf(usage: Usage | undefined): number {
+  return (usage?.cost ?? 0) + (usage?.cost_details?.upstream_inference_cost ?? 0);
 }
 
 export type DecisionAnswer =
@@ -74,8 +84,8 @@ export interface DecisionsResult {
 export async function decisions(body: Record<string, unknown>, timeoutMs = 6_000): Promise<DecisionsResult> {
   const t0 = Date.now();
   const res = await post('/api/alpha/decisions', body, timeoutMs);
-  const json = (await res.json()) as { model?: string; answers?: Record<string, DecisionAnswer>; usage?: { cost?: number } };
-  return { answers: json.answers ?? {}, model: json.model ?? '', cost: json.usage?.cost ?? 0, ms: Date.now() - t0 };
+  const json = (await res.json()) as { model?: string; answers?: Record<string, DecisionAnswer>; usage?: Usage };
+  return { answers: json.answers ?? {}, model: json.model ?? '', cost: costOf(json.usage), ms: Date.now() - t0 };
 }
 
 /** Read a noul answer; refusal / missing / wrong type → null ("not answered", never "no"). */

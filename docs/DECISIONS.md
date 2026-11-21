@@ -8,3 +8,11 @@
 - 2026-11-22｜Gemini TTS 只能 `response_format: "pcm"`（文件註明 mp3 回 400），伺服器包成 WAV 回前端｜SPEC §6.6 寫 mp3，以官方文件為準。
 - 2026-11-22｜`X-Title` header 用 percent-encode｜HTTP header 只能 ISO-8859-1，直接放中文會丟錯。
 - 2026-11-22｜Phase 0 測試音檔用 TTS 合成（16 kHz WAV）｜還沒有真人錄音；真人錄音評估留到 §13.1。
+- 2026-11-22｜ASR 主力改用 `google/gemini-3.1-flash-lite`，`gemini-3.5-flash-lite` 降為備援｜Phase 0 兩輪共 6 段：3.1 逐字稿 6/6 全對；3.5 錯 3 處，其中兩處正是要標的詞（實踐→使用、實踐→得實踐、評審→平審）。延遲兩者都約 2.1–3.4 s，3.1 第二輪 2.3–2.5 s。
+- 2026-11-22｜音訊用 `input_audio: { data: <純 base64>, format: "wav" }`，**不加** `data:audio/wav;base64,` 前綴｜加前綴兩支模型都回 400。
+- 2026-11-22｜`response_format` json_schema strict 可用；輸出已是臺灣繁體（opencc 改字數 0），opencc 仍保留當保險｜實測 12 次全數通過 schema。
+- 2026-11-22｜`models` fallback 陣列被接受｜實測回 200。
+- 2026-11-22｜Decisions 用 `baseten/groundhog-1`，帶 `provider: { data_collection: "deny" }`｜deny 被接受且延遲不變（約 0.5 s）；每次 5 題約 US$0.00004。liquid/d1.2-ultra 帶 deny 時延遲變 2 倍。
+- 2026-11-22｜「其實很簡單」三支決策模型 pressure 都只有 0.32–0.39，低於門檻 0.60｜留到 Phase 2 用標註資料校準（調門檻或改 instructions）；「你們老師應該教過吧」0.59–0.99 正常。
+- 2026-11-22｜TTS 用 `google/gemini-3.8-flash-lite-tts`、聲音 `Kore`、`pcm` 包 WAV，以 `instructions` 指定臺灣口音｜約 2.7 s；microsoft/mai-voice 只有 zh-CN 聲音不採用；qwen TTS 被帳號的 ignored providers 擋掉（404）。
+- 2026-11-22｜成本用 `usage.cost + usage.cost_details.upstream_inference_cost`｜目前金鑰走 BYOK，`usage.cost` 是 0，實際費用在 upstream 欄位。
