@@ -32,3 +32,6 @@ eval/phase0/
 .vercel
 .env*
 !.env.example
+
+# VAD assets copied from node_modules at build time
+public/vad/

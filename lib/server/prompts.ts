@@ -10,6 +10,7 @@ export const SEGMENT_SYSTEM = `你是「聽的人的耳朵」。你會收到一�
    - 英文詞維持原樣（AI、App、LINE、OTP）。
    - 加上適當的中文標點。
    - 聽不清楚或沒有人聲時，transcript 給空字串，candidates 給空陣列。
+   - transcript 只能寫這段語音裡真的聽到的字。「前面說過的話」只是幫你理解上下文，絕對不要把它抄進 transcript，也不要用它猜這段沒聽到的內容。
 
 2. candidates：從 transcript 中找出「這位聽眾可能卡住」的地方。寧可多列，不要漏列——後面會有另一個模型逐一裁判。
    - type = "term"：這位聽眾可能聽不懂的詞。除了明顯的術語，也要列出大人覺得很普通、但這位聽眾可能不懂的抽象詞（例如對國小孩子：實踐、落實、概念、態度、層面、意義）。
@@ -27,8 +28,8 @@ export function segmentUserText(audience: AudienceId, topic: TopicId, context: s
   return [
     `聽眾：${AUDIENCES[audience].description}`,
     `題目：${TOPICS[topic].title}`,
-    `前面說過的話：${context.join(' ') || '（這是第一句）'}`,
-    '請聽以下語音。',
+    `前面說過的話（只供理解，不要寫進 transcript）：${context.join(' ') || '（這是第一句）'}`,
+    '請只聽寫以下這段語音。',
   ].join('\n');
 }
 

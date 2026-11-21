@@ -1,1 +1,85 @@
 @import "tailwindcss";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
+
+/* Tokens from the design prototype (SPEC header link). CJK uses system fonts: no web-font download on phones. */
+@theme {
+  --font-sans: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-num: "Space Grotesk", system-ui, sans-serif;
+
+  --color-ground: #f3f5f7;
+  --color-ink: #14202b;
+  --color-ink-2: #33414e;
+  --color-muted: #52606d;
+  --color-faint: #7b8794;
+  --color-line: #dde3e8;
+  --color-line-2: #c7d0d9;
+  --color-well: #e4e8ec;
+
+  --color-teal: #0e6b7f;
+  --color-teal-dark: #0a5263;
+  --color-teal-soft: #e3f1f3;
+  --color-teal-mist: #d3e9ec;
+
+  --color-term: #ea580c;
+  --color-term-ink: #9a3412;
+  --color-term-bg: #ffe8d6;
+  --color-term-glow: #fdba74;
+
+  --color-soft: #7c3aed;
+  --color-soft-ink: #5b21b6;
+  --color-soft-glow: #c4b5fd;
+}
+
+html {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+/* Three mark shapes must differ by shape, not only colour (SPEC §4.0). */
+.mark-jargon {
+  color: var(--color-term-ink);
+  background: var(--color-term-bg);
+  border-bottom: 3px solid var(--color-term);
+  border-radius: 6px;
+  padding: 0 3px;
+  font-weight: 700;
+}
+.mark-maybe {
+  color: var(--color-term-ink);
+  border-bottom: 2px dashed var(--color-term);
+  padding: 0 1px;
+  font-weight: 700;
+}
+.mark-pressure {
+  color: var(--color-soft-ink);
+  font-weight: 700;
+  text-decoration: underline wavy var(--color-soft);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+@keyframes mark-in {
+  from { background-color: transparent; border-color: transparent; text-decoration-color: transparent; }
+}
+.mark-enter {
+  animation: mark-in 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

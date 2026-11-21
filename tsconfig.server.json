@@ -12,5 +12,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["api", "lib", "scripts", "src/content"]
+  "include": ["api", "lib", "scripts", "src/content", "src/shared"]
 }

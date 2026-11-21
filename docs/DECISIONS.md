@@ -16,3 +16,9 @@
 - 2026-11-22｜「其實很簡單」三支決策模型 pressure 都只有 0.32–0.39，低於門檻 0.60｜留到 Phase 2 用標註資料校準（調門檻或改 instructions）；「你們老師應該教過吧」0.59–0.99 正常。
 - 2026-11-22｜TTS 用 `google/gemini-3.8-flash-lite-tts`、聲音 `Leda`、`pcm` 包 WAV，`instructions` 用英文寫臺灣口音（`prompts.ts` 的 `TTS_STYLE`）｜OpenRouter 沒有 zh-TW 聲音；8 個樣本（Gemini Lite/Flash、Fish、Seed、ElevenLabs）由使用者試聽選定，Kore 口音偏怪；約 2.8 s。
 - 2026-11-22｜成本用 `usage.cost + usage.cost_details.upstream_inference_cost`｜目前金鑰走 BYOK，`usage.cost` 是 0，實際費用在 upstream 欄位。
+- 2026-11-22｜中文字用系統字型（PingFang TC／微軟正黑體），只自架 Space Grotesk 給數字｜不從 CDN 載字型（SPEC §16），手機不用下載數 MB 的中文字型；配色與版面照 SPEC 開頭的設計原型。
+- 2026-11-22｜VAD 用 Silero v5；模型與 worklet 由 `scripts/copy-vad-assets.mjs` 在 build 前複製到 `public/vad/`，onnxruntime 的 `.mjs/.wasm` 用 Vite `?url` 打包｜Vite 開發模式不准 import `public/` 的 JS，pre-bundle 後相對路徑也會壞。
+- 2026-11-22｜強制切段：超過 4 s 後在下一個安靜音框切，最晚 6 s 硬切；`redemptionMs` 700、`minSpeechMs` 300、`preSpeechPadMs` 400｜SPEC §5.1。
+- 2026-11-22｜音量閘門 RMS < 0.008 的段：前端不送、後端不呼叫模型；逐字稿若只是重複前文就當沒聽到；提示詞註明前文不可抄進 transcript｜實測靜音／雜訊會讓 Gemini 把「前面說過的話」或提示詞範例（其實很簡單、你應該知道吧）當成逐字稿，憑空多出壓力句。
+- 2026-11-22｜沒聽到內容的段不顯示；只有連線失敗才顯示「這句沒聽清楚」｜強制切段後的尾巴常是靜音，顯示出來只會讓字幕變亂。
+- 2026-11-22｜Phase 1 報告先全用前端計算（件數、□、分組）；最清楚的一句、為什麼會縮回去、TTS 留到 Phase 3 的 `/api/report`｜Phase 1 驗收只要求簡易報告。
