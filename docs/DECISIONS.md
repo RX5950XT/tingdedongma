@@ -14,5 +14,5 @@
 - 2026-11-22｜`models` fallback 陣列被接受｜實測回 200。
 - 2026-11-22｜Decisions 用 `baseten/groundhog-1`，帶 `provider: { data_collection: "deny" }`｜deny 被接受且延遲不變（約 0.5 s）；每次 5 題約 US$0.00004。liquid/d1.2-ultra 帶 deny 時延遲變 2 倍。
 - 2026-11-22｜「其實很簡單」三支決策模型 pressure 都只有 0.32–0.39，低於門檻 0.60｜留到 Phase 2 用標註資料校準（調門檻或改 instructions）；「你們老師應該教過吧」0.59–0.99 正常。
-- 2026-11-22｜TTS 用 `google/gemini-3.8-flash-lite-tts`、聲音 `Kore`、`pcm` 包 WAV，以 `instructions` 指定臺灣口音｜約 2.7 s；microsoft/mai-voice 只有 zh-CN 聲音不採用；qwen TTS 被帳號的 ignored providers 擋掉（404）。
+- 2026-11-22｜TTS 用 `google/gemini-3.8-flash-lite-tts`、聲音 `Leda`、`pcm` 包 WAV，`instructions` 用英文寫臺灣口音（`prompts.ts` 的 `TTS_STYLE`）｜OpenRouter 沒有 zh-TW 聲音；8 個樣本（Gemini Lite/Flash、Fish、Seed、ElevenLabs）由使用者試聽選定，Kore 口音偏怪；約 2.8 s。
 - 2026-11-22｜成本用 `usage.cost + usage.cost_details.upstream_inference_cost`｜目前金鑰走 BYOK，`usage.cost` 是 0，實際費用在 upstream 欄位。

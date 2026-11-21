@@ -57,3 +57,7 @@ export const decisionQuestions = {
     criteria: { true: '會', false: '不會' },
   }),
 };
+
+/** TTS style (SPEC §6.6). Picked by ear in Phase 0: English instructions + Leda sounded most like Taiwan Mandarin. */
+export const TTS_STYLE =
+  'Speak Taiwanese Mandarin with a natural Taiwan accent (台灣國語), like a friendly teacher in Taipei talking to a 9-year-old. Soft, warm, slightly slow. Do not use a Beijing / mainland accent or erhua.';

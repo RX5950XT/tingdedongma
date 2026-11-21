@@ -12,6 +12,6 @@ export const config = {
     decider: env('MODEL_DECIDER', 'baseten/groundhog-1'),
     report: env('MODEL_REPORT', 'google/gemini-4-hydrogen'),
     tts: env('MODEL_TTS', 'google/gemini-3.8-flash-lite-tts'),
-    ttsVoice: env('TTS_VOICE', 'Kore'),
+    ttsVoice: env('TTS_VOICE', 'Leda'),
   }),
 };
