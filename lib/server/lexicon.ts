@@ -40,14 +40,13 @@ export interface LexiconHit {
   alternatives: string[];
 }
 
-/** Every lexicon entry found in the transcript, as the exact transcript substring (e.g. 「身、口、意」). */
+/** Every occurrence of every lexicon entry, as the exact transcript substring (e.g. 「身、口、意」). */
 export function lexiconHits(transcript: string, topic: TopicId): LexiconHit[] {
   const hits: LexiconHit[] = [];
   for (const e of LEXICON) {
     if (e.topics && !e.topics.includes(topic)) continue;
-    const re = new RegExp([...e.text].map(escape).join(GAP), 'u');
-    const m = re.exec(transcript);
-    if (m) hits.push({ type: e.type, text: m[0], start: m.index, alternatives: e.alternatives });
+    const re = new RegExp([...e.text].map(escape).join(GAP), 'gu');
+    for (const m of transcript.matchAll(re)) hits.push({ type: e.type, text: m[0], start: m.index, alternatives: e.alternatives });
   }
-  return hits;
+  return hits.sort((a, b) => a.start - b.start);
 }

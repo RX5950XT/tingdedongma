@@ -99,6 +99,84 @@ export const QUESTION_SETS: Record<'zh' | 'en' | 'zh2' | 'mix', QuestionSet> = {
   mix: decisionQuestionsMix,
 };
 
+/** Report: which sentence is clearest (SPEC §8.4, a `choice` question). */
+export function bestState(audience: AudienceId, title: string, sentences: { key: string; text: string }[]): string {
+  return [
+    `聽眾：${AUDIENCES[audience].description}`,
+    `情境：講者正在跟這位聽眾講「${title}」。講者說的每一句：`,
+    ...sentences.map((s) => `${s.key}：${s.text}`),
+  ].join('\n');
+}
+export const BEST_INSTRUCTIONS = '對這位聽眾來說，哪一句最容易聽懂、而且最能幫助他理解題目？';
+
+/** Report writer (SPEC §9). */
+export function reportSystem(audience: AudienceId, title: string): string {
+  return `你是一位溫暖、具體的溝通教練。講者剛剛試著跟${AUDIENCES[audience].description}講「${title}」。
+你會拿到他說的每一句話、他講得最清楚的一句（已選好）、以及被標出「可能卡住」的詞和「可能讓人不敢問」的話。
+
+請輸出 JSON：
+- praise：具體說出「最清楚的那一句」好在哪裡（例如用了例子、用了聽眾熟悉的東西、句子短）。≤ 60 字。不要空泛的「很棒」。
+- pressureNotes：對每一句「可能讓人不敢問」的話各給一筆，markId 照抄；why 從聽的人的感受說（≤ 30 字）；rewrite 是改說法（≤ 25 字）。沒有這種話就給空陣列。
+- closing：一句鼓勵他再試一次的話，≤ 30 字。
+
+規則：
+- 先肯定、再提醒。以鼓勵代替責備。
+- 只談句子，不評價這個人。不打分數。
+- 不使用「錯誤」「錯」「不錯」「不對」「扣分」「失敗」這些詞，改用「可能卡住」「可以換個說法」。
+- 不使用宗教用語。
+- 用「你」稱呼講者。臺灣用語、臺灣繁體字。`;
+}
+
+export function reportUser(sentences: string[], best: number, words: string[], pressure: { id: string; text: string }[]): string {
+  return [
+    '講者說的每一句：',
+    ...sentences.map((s, i) => `${i + 1}. ${s}`),
+    `講得最清楚的一句：「${sentences[best] ?? ''}」`,
+    `可能卡住的詞：${words.join('、') || '（沒有）'}`,
+    '可能讓人不敢問的話：',
+    ...(pressure.length ? pressure.map((p) => `- markId ${p.id}：「${p.text}」`) : ['（沒有）']),
+  ].join('\n');
+}
+
+export const REPORT_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['praise', 'pressureNotes', 'closing'],
+  properties: {
+    praise: { type: 'string' },
+    pressureNotes: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['markId', 'why', 'rewrite'],
+        properties: { markId: { type: 'string' }, why: { type: 'string' }, rewrite: { type: 'string' } },
+      },
+    },
+    closing: { type: 'string' },
+  },
+} as const;
+
+/** Silence rescue (SPEC §7.4). */
+export function followupPrompt(audience: AudienceId, title: string, recent: string[]): string {
+  return `你是${AUDIENCES[audience].description}，正在聽大人講「${title}」。大人突然停下來不知道接著說什麼。
+根據他剛剛說的話，用這位聽眾的口吻問一個很短、好奇、友善的問題，幫他接著講下去。
+- 15 個字以內，只輸出問題本身。
+- 不要考他、不要糾正他、不要用宗教用語。
+- 臺灣用語、臺灣繁體字。
+他剛剛說：${recent.join(' ') || '（還沒說什麼）'}`;
+}
+
+/** Mode 2 (SPEC §8.5). */
+export function describeState(transcript: string): string {
+  return `講者正在跟一位看不見的朋友描述一張圖。講者說：「${transcript}」`;
+}
+export const describeQuestion = (label: string) => ({
+  type: 'noul',
+  instructions: `講者有沒有讓對方知道圖裡有「${label}」？說法不必一樣，意思有到就算。`,
+  criteria: { true: '有說到', false: '沒有說到' },
+});
+
 /** TTS style (SPEC §6.6). Picked by ear in Phase 0: English instructions + Leda sounded most like Taiwan Mandarin. */
 export const TTS_STYLE =
   'Speak Taiwanese Mandarin with a natural Taiwan accent (台灣國語), like a friendly teacher in Taipei talking to a 9-year-old. Soft, warm, slightly slow. Do not use a Beijing / mainland accent or erhua.';

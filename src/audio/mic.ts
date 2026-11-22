@@ -1,11 +1,13 @@
 // Microphone + Silero VAD (SPEC §5.1). Model + worklet come from /vad/ (copied at build), ort from Vite assets; never a CDN.
-// Long utterances are force-cut: after MAX_SEGMENT_MS we cut at the next quiet frame, or at HARD_MAX_MS.
+// Long utterances are force-cut: after MAX_SEGMENT_MS we cut at the next short pause (QUIET_FRAMES quiet frames
+// in a row, ~0.25 s: a clause break, not the short 、 between listed syllables), or at HARD_MAX_MS.
 import { MicVAD } from '@ricky0123/vad-web';
 import ortMjs from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 
-export const MAX_SEGMENT_MS = 4000;
-const HARD_MAX_MS = 6000;
+export const MAX_SEGMENT_MS = 5000;
+const HARD_MAX_MS = 8000;
+const QUIET_FRAMES = 8;
 const PAD_MS = 400;
 const MIN_TAIL_MS = 300;
 /** Same floor as the server: quieter chunks are silence/noise and would only make the model guess. */
@@ -57,6 +59,7 @@ export async function openMic(context: AudioContext, cb: MicCallbacks): Promise<
   let ring: Float32Array[] = [];
   let acc: Float32Array[] | null = null;
   let sentSamples = 0;
+  let quiet = 0;
 
   const emit = (samples: Float32Array) => {
     if (samples.length >= MIN_TAIL_MS * 16 && rms(samples) >= MIN_RMS) cb.onSegment(samples);
@@ -87,11 +90,13 @@ export async function openMic(context: AudioContext, cb: MicCallbacks): Promise<
         return;
       }
       acc.push(frame);
+      quiet = probs.isSpeech < 0.25 ? quiet + 1 : 0;
       const ms = acc.length * MS_PER_FRAME;
-      if (ms >= HARD_MAX_MS || (ms >= MAX_SEGMENT_MS && probs.isSpeech < 0.25)) {
+      if (ms >= HARD_MAX_MS || (ms >= MAX_SEGMENT_MS && quiet >= QUIET_FRAMES)) {
         const chunk = concat(acc);
         sentSamples += chunk.length;
         acc = [];
+        quiet = 0;
         emit(chunk);
       }
     },

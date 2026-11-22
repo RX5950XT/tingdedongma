@@ -12,6 +12,7 @@ export const errors = {
   badRequest: () => fail(400, 'bad_request', '資料格式不對，請重新整理頁面再試一次。'),
   tooLarge: () => fail(413, 'too_large', '這段太長了，請分成短一點的句子說。'),
   upstream: () => fail(502, 'upstream', '聽的人暫時沒聽清楚，請再說一次。'),
+  quota: () => fail(429, 'quota', '今天練習的人太多了，先看示範好嗎？'),
 };
 
 /** Parse a JSON body with a hard byte cap (the cap runs before JSON.parse). */

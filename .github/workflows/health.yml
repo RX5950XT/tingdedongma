@@ -1,0 +1,20 @@
+# Hourly health check of the live site (SPEC §12.4). A failed run makes GitHub email the repo owner.
+# Hourly (not every 10 min): this repo is private and every run bills a whole Actions minute.
+name: health
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Deep health check (one tiny decisions + chat call), one retry
+        run: |
+          for i in 1 2; do
+            if curl -fsS --max-time 40 'https://tingdedongma.vercel.app/api/health?deep=1'; then exit 0; fi
+            sleep 20
+          done
+          exit 1

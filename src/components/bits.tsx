@@ -42,12 +42,17 @@ export function Legend({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function OpenerHints({ openers, variant }: { openers: readonly string[]; variant: 'list' | 'chips' }) {
+export function OpenerHints({ openers, variant, highlight = -1 }: { openers: readonly string[]; variant: 'list' | 'chips'; highlight?: number }) {
   if (variant === 'chips') {
     return (
       <ol className="m-0 flex list-none flex-wrap gap-1.5 p-0 text-[13px] text-ink-2">
         {openers.map((o, i) => (
-          <li key={o} className="flex items-center gap-1.5 rounded-full border border-line bg-paper py-1 pr-3 pl-1">
+          <li
+            key={o}
+            className={`flex items-center gap-1.5 rounded-full border py-1 pr-3 pl-1 transition-colors duration-300 ${
+              i === highlight ? 'border-chart bg-chart-soft font-bold text-chart-ink' : 'border-line bg-paper'
+            }`}
+          >
             <span className="grid size-5 place-items-center rounded-full bg-chart-soft font-round text-xs text-chart-ink">{i + 1}</span>
             {o}
           </li>
@@ -64,6 +69,25 @@ export function OpenerHints({ openers, variant }: { openers: readonly string[]; 
         </li>
       ))}
     </ol>
+  );
+}
+
+/** Report-style panel: chart (3px cobalt border, cobalt title band) or plain (2px line border). */
+export function Panel({ title, children, tone = 'plain' }: { title: React.ReactNode; children: React.ReactNode; tone?: 'plain' | 'chart' }) {
+  return (
+    <section className={`overflow-hidden rounded-[22px] ${tone === 'chart' ? 'border-[3px] border-chart' : 'border-2 border-line'} bg-paper`}>
+      <h2 className={`m-0 px-5 py-2.5 font-round text-[17px] font-normal ${tone === 'chart' ? 'bg-chart text-white' : 'border-b-2 border-well text-ink'}`}>{title}</h2>
+      <div className="px-5 py-4">{children}</div>
+    </section>
+  );
+}
+
+/** Always visible while the demo plays (SPEC §12.3). */
+export function DemoBanner() {
+  return (
+    <p role="status" className="m-0 bg-ink px-4 py-1.5 text-center text-[13px] font-bold tracking-wide text-white">
+      {COPY.demoBanner}
+    </p>
   );
 }
 

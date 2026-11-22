@@ -21,6 +21,15 @@ export const COPY = {
   freeWhat: '你想跟他講什麼？',
   freeHint: '例如：跟爸媽說明什麼是雲端備份',
   freeGo: '用這題練習',
+  demoBanner: '這是示範，不是你的聲音',
+  demoOffer: '沒關係，先看示範',
+  netShaky: '連線好像不太穩。可以先看示範，等一下再自己試。',
+  manyFailed: '最近幾句都沒聽清楚，可能是網路不穩。',
+  retryNote: '這次換了說法，有些新的詞可能卡住，再看看就好。',
+  praiseFallback: '這句你用了很具體的說法，聽的人比較容易跟上。',
+  whyFallback: '聽的人可能會覺得不好意思問',
+  ttsFailed: '現在沒辦法播放，等一下再試試。',
+  cardGuide: '再試一題：提醒爸媽別信 LINE 投資群組的「老師」',
 } as const;
 
 const REACTIONS: Record<Exclude<ListenerMood, 'neutral'>, string[]> = {

@@ -1,5 +1,6 @@
 // /api/segment pipeline (SPEC §6.3): listen + loose proposals (Gemini) → strict judging (Decisions) → marks.
 import { z } from 'zod';
+import { DEICTIC_TIP, DEICTIC_WORDS } from '../../src/content/picture.js';
 import { AUDIENCES, cleanTitle, FREE_TITLE_MAX, TOPICS, type AudienceId, type TopicId } from '../../src/content/topics.js';
 import type { ListenerMood, Mark, SegmentResult } from '../../src/shared/api.js';
 import { config } from './config.js';
@@ -22,6 +23,9 @@ export const SegmentBody = z.object({
   context: z.array(z.string().max(300)).max(2),
   /** Free mode only: the user's own topic. Preset topics always use the server's title. */
   title: z.string().max(FREE_TITLE_MAX * 2).optional(),
+  /** The previous piece of the same utterance as shown on screen (force-cut, SPEC §5.1). Lets a word cut in two
+   *  (「身、口、｜意」) be found across the joint; such a mark has a negative start (it begins in the carry). */
+  carry: z.string().max(300).optional(),
 });
 export type SegmentBody = z.infer<typeof SegmentBody>;
 
@@ -71,6 +75,15 @@ interface Candidate {
   text: string;
   start: number;
   alternatives: string[];
+  /** Matches the fixed lexicon of well-known words / pressure phrases (a prior the judge's threshold accounts for). */
+  known?: boolean;
+}
+
+/** Lexicon hits in carry + transcript that reach into this piece, positioned relative to the transcript. */
+export function lexiconFor(transcript: string, carry: string, topic: TopicId): Candidate[] {
+  return lexiconHits(carry + transcript, topic)
+    .map((h) => ({ ...h, start: h.start - carry.length }))
+    .filter((h) => h.start + h.text.length > 0);
 }
 
 export async function listen(body: SegmentBody): Promise<{ transcript: string; candidates: Candidate[]; ms: number }> {
@@ -99,7 +112,7 @@ export async function listen(body: SegmentBody): Promise<{ transcript: string; c
   const out = SegmentOutput.parse(parseJson(r.content));
   const said = toTaiwan(out.transcript.trim());
   const transcript = echoesContext(said, body.context) ? '' : said;
-  const candidates = transcript ? withLexicon(locate(transcript, out.candidates), lexiconHits(transcript, body.topic)) : [];
+  const candidates = transcript ? withLexicon(locate(transcript, out.candidates), lexiconFor(transcript, body.carry ?? '', body.topic)) : [];
   return { transcript, candidates, ms: r.ms };
 }
 
@@ -119,10 +132,14 @@ export function locate(transcript: string, raw: SegmentOutput['candidates']): Ca
   return found.sort((a, b) => a.start - b.start);
 }
 
-/** Add lexicon hits the generator missed. A generator candidate overlapping a hit wins (its alternatives fit the context). */
+const overlaps = (a: Candidate, b: Candidate) => a.start < b.start + b.text.length && b.start < a.start + a.text.length;
+
+/** Add lexicon hits the generator missed. A generator candidate overlapping a hit wins (its alternatives fit the
+ *  context) but is flagged `known` when the hit is of the same type. */
 export function withLexicon(cands: Candidate[], hits: Candidate[]): Candidate[] {
-  const extra = hits.filter((h) => !cands.some((c) => h.start < c.start + c.text.length && c.start < h.start + h.text.length));
-  return [...cands, ...extra].sort((a, b) => a.start - b.start).slice(0, 10);
+  const flagged = cands.map((c) => (hits.some((h) => h.type === c.type && overlaps(h, c)) ? { ...c, known: true } : c));
+  const extra = hits.filter((h) => !cands.some((c) => overlaps(h, c))).map((h) => ({ ...h, known: true }));
+  return [...flagged, ...extra].sort((a, b) => a.start - b.start).slice(0, 10);
 }
 
 async function judge(body: SegmentBody, transcript: string, cands: Candidate[]): Promise<DecisionsResult> {
@@ -136,17 +153,29 @@ async function judge(body: SegmentBody, transcript: string, cands: Candidate[]):
     }
   });
   const m = config.models();
-  const ask = (model: string, timeoutMs: number) =>
-    decisions({ model, state: decisionState(body.audience, titleOf(body), transcript), questions, provider: { data_collection: 'deny' } }, timeoutMs);
-  // The primary judge rate-limits bursts (429); fall back to the second-best deterministic judge (Phase 2 eval)
-  // instead of the degraded path, which would mark every candidate.
-  const r = await ask(m.decider, 3_500).catch((e: unknown) => {
-    log({ route: 'segment', step: 'decisions', seq: body.seq, model: m.decider as `${string}/${string}`, status: e instanceof UpstreamError ? e.status : 504 });
-    return ask(m.deciderFallback, 3_000);
-  });
+  const state = decisionState(body.audience, titleOf(body), (body.carry ?? '') + transcript);
+  const ask = (model: string, timeoutMs: number) => decisions({ model, state, questions, provider: { data_collection: 'deny' } }, timeoutMs);
+  const status = (e: unknown) => (e instanceof UpstreamError ? e.status : 504);
+  // The primary judge rate-limits bursts (429): one quick retry, then the second-best deterministic judge
+  // (Phase 2 eval) instead of the degraded path, which would mark every candidate.
+  const r = await ask(m.decider, 2_500)
+    .catch(async (e: unknown) => {
+      log({ route: 'segment', step: 'decisions', seq: body.seq, model: m.decider as `${string}/${string}`, status: status(e) });
+      if (status(e) !== 429) throw e;
+      await new Promise((ok) => setTimeout(ok, 300));
+      return ask(m.decider, 2_000);
+    })
+    .catch((e: unknown) => {
+      log({ route: 'segment', step: 'decisions', seq: body.seq, model: m.decider as `${string}/${string}`, status: status(e) });
+      return ask(m.deciderFallback, 2_500);
+    });
   log({ route: 'segment', step: 'decisions', seq: body.seq, model: r.model as `${string}/${string}`, ms: r.ms, cost: r.cost });
   return r;
 }
+
+/** Lexicon phrases are curated pressure phrases; the judge scores 「其實很簡單」 0.47–0.62 depending on punctuation
+ *  around it, so a known phrase needs a little less evidence (docs/DECISIONS.md). */
+const KNOWN_PHRASE_BONUS = 0.15;
 
 /** Turn candidates + answers into marks. answers === null means the judge failed (degraded path). */
 export function toMarks(seq: number, audience: AudienceId, cands: Candidate[], answers: DecisionsResult['answers'] | null): Mark[] {
@@ -156,7 +185,8 @@ export function toMarks(seq: number, audience: AudienceId, cands: Candidate[], a
     const base = { id: `${seq}-${i}`, text: c.text, start: c.start, end: c.start + c.text.length, alternatives: c.alternatives };
     if (c.type === 'phrase') {
       const p = answers ? noulOf(answers, `p${i}_pressure`) : null;
-      if (p === null || p >= th.pressure) marks.push({ ...base, kind: 'pressure', probability: p ?? 0.5, unexpected: false });
+      const bar = c.known ? th.pressure - KNOWN_PHRASE_BONUS : th.pressure;
+      if (p === null || p >= bar) marks.push({ ...base, kind: 'pressure', probability: p ?? 0.5, unexpected: false });
       return;
     }
     const understand = answers ? noulOf(answers, `t${i}_understand`) : null;
@@ -187,6 +217,17 @@ export function moodOf(transcript: string, marks: Mark[]): ListenerMood {
   return 'smile';
 }
 
+/** Mode 2 (SPEC §4.7): pointing words are matched by program, never judged by a model. */
+export function deicticMarks(seq: number, transcript: string): Mark[] {
+  const marks: Mark[] = [];
+  for (const w of DEICTIC_WORDS) {
+    for (let at = transcript.indexOf(w); at >= 0; at = transcript.indexOf(w, at + w.length)) {
+      marks.push({ id: `${seq}-d${marks.length}`, text: w, start: at, end: at + w.length, kind: 'maybe_jargon', probability: 1, unexpected: false, alternatives: [DEICTIC_TIP] });
+    }
+  }
+  return dropOverlaps(marks.sort((a, b) => a.start - b.start));
+}
+
 export async function runSegment(body: SegmentBody): Promise<SegmentResult> {
   const t0 = Date.now();
   const empty = (asrMs: number): SegmentResult => ({
@@ -203,6 +244,10 @@ export async function runSegment(body: SegmentBody): Promise<SegmentResult> {
     return empty(Date.now() - t0);
   }
   if (!heard.transcript) return empty(heard.ms);
+  if (body.topic === 'describe_picture') {
+    const marks = deicticMarks(body.seq, heard.transcript);
+    return { seq: body.seq, transcript: heard.transcript, marks, mood: moodOf(heard.transcript, marks), degraded: false, timing: { asrMs: heard.ms, decideMs: 0, totalMs: Date.now() - t0 } };
+  }
 
   let answers: DecisionsResult['answers'] | null = null;
   let decideMs = 0;

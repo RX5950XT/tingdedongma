@@ -1,8 +1,12 @@
 // Topic page (SPEC §4.2): topic, cheat sheet, openers, legend, "guess first" slider, start.
 // Phone: content scrolls, the guess + start sit in a sticky bottom band. Laptop: content left, a sticky start panel right.
 import { useEffect, useState } from 'react';
+import { healthy } from '../api/client';
 import { BackIcon, Legend, MicIcon, OpenerHints } from '../components/bits';
+import { Picture } from '../components/Picture';
+import { EXPERTS, type ExpertId } from '../data/experts';
 import { AUDIENCES, TOPICS, type Scenario } from '../content/topics';
+import { COPY } from '../copy';
 import { loadMic } from '../state/practice';
 
 interface Props {
@@ -11,6 +15,39 @@ interface Props {
   micError: string | null;
   onBack: () => void;
   onStart: (prediction: number | null) => void;
+  /** Start by reading an expert script aloud (SPEC §4.8-2); the click opens the mic. */
+  onExpert: (id: ExpertId, prediction: number | null) => void;
+  onDemo: () => void;
+}
+
+/** SPEC §4.8-2: pick a field, read its jargon-heavy version aloud, then translate it in your own words. */
+function ExpertPicker({ disabled, onPick }: { disabled: boolean; onPick: (id: ExpertId) => void }) {
+  return (
+    <details className="group rounded-[18px] border-2 border-dashed border-line bg-paper px-4 py-1">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-bold text-ink-2">
+        不知道要講什麼？先唸一段「專家說法」再翻譯
+        <span className="text-chart transition-transform group-open:rotate-90" aria-hidden="true">
+          ›
+        </span>
+      </summary>
+      <div className="flex flex-col gap-2 pt-1 pb-3">
+        <p className="m-0 text-[13px] leading-relaxed text-muted">選一個領域，照著唸一段塞滿術語的話，雷達會標滿；接著再用你自己的話翻給聽的人。</p>
+        <div className="flex flex-wrap gap-2">
+          {EXPERTS.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              disabled={disabled}
+              onClick={() => onPick(e.id)}
+              className="min-h-11 cursor-pointer rounded-full border-2 border-chart-mist bg-paper px-4 text-sm font-bold text-chart-ink hover:border-chart hover:bg-chart-soft disabled:cursor-wait disabled:opacity-60"
+            >
+              {e.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </details>
+  );
 }
 
 function Guess({ id, who, guess, moved, onChange }: { id: string; who: string; guess: number; moved: boolean; onChange: (v: number) => void }) {
@@ -56,20 +93,37 @@ function StartButton({ starting, onClick }: { starting: boolean; onClick: () => 
   );
 }
 
-export function Prompt({ scenario, starting, micError, onBack, onStart }: Props) {
+export function Prompt({ scenario, starting, micError, onBack, onStart, onExpert, onDemo }: Props) {
   const preset = scenario.topic === 'free' ? null : TOPICS[scenario.topic];
   const openers = TOPICS[scenario.topic].openers;
   const aud = AUDIENCES[scenario.audience];
+  const picture = scenario.topic === 'describe_picture';
+  const audienceNote = preset && preset.audience === scenario.audience ? preset.audienceNote : aud.who;
   const [guess, setGuess] = useState(5);
   const [moved, setMoved] = useState(false);
+  const [down, setDown] = useState(false);
   useEffect(() => {
     void loadMic();
+    let live = true;
+    void healthy().then((ok) => live && setDown(!ok));
+    return () => {
+      live = false;
+    };
   }, []);
 
   const start = () => onStart(moved ? guess : null);
+  const offer = (micError || down) && (
+    <button type="button" onClick={onDemo} className="min-h-12 w-full cursor-pointer rounded-[14px] border-2 border-ink bg-paper text-base font-bold text-ink hover:bg-well">
+      {COPY.demoOffer}
+    </button>
+  );
   const note = micError ? (
     <p role="alert" className="m-0 text-sm leading-relaxed font-bold text-term-ink">
       {micError}
+    </p>
+  ) : down ? (
+    <p role="status" className="m-0 text-sm leading-relaxed font-bold text-chart-ink">
+      {COPY.netShaky}
     </p>
   ) : (
     <p className="m-0 text-[13px] leading-relaxed text-muted">聽到你的聲音才開始計時，停下來想的時候計時也會暫停。</p>
@@ -88,11 +142,17 @@ export function Prompt({ scenario, starting, micError, onBack, onStart }: Props)
       <main className="grid flex-1 gap-6 px-5 pt-4 pb-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:px-10 lg:pt-8">
         <div className="flex flex-col gap-6">
           <section className="overflow-hidden rounded-[22px] border-[3px] border-chart bg-paper">
-            <p className="m-0 bg-chart px-5 py-2 font-round text-[15px] text-white">說給{preset ? preset.audienceNote : aud.who}聽・約 30 秒</p>
+            <p className="m-0 bg-chart px-5 py-2 font-round text-[15px] text-white">說給{audienceNote}聽・約 30 秒</p>
             <div className="flex flex-col gap-3 px-5 pt-4 pb-5 lg:px-7 lg:pt-6 lg:pb-7">
               <h1 className="m-0 font-round text-[26px] leading-[1.4] font-normal lg:text-[36px]">{preset ? preset.title : scenario.title}</h1>
               {preset?.note && <p className="m-0 text-[15px] leading-[1.75] text-ink-2">{preset.note}</p>}
               {!preset && <p className="m-0 text-[15px] leading-[1.75] text-ink-2">自由模式：題目是你自己出的，聽眾是{aud.who}。</p>}
+              {picture && (
+                <figure className="m-0 overflow-hidden rounded-[14px] border-2 border-chart-mist">
+                  <Picture />
+                  <figcaption className="bg-chart-soft px-3 py-2 text-[13px] text-chart-ink">看著這張圖，說給看不見的朋友聽。說出在哪裡、什麼顏色，比「這邊、那個」好懂。</figcaption>
+                </figure>
+              )}
               {preset?.cheatSheet && (
                 <div className="flex flex-col gap-1 rounded-[14px] bg-chart-soft px-4 py-3">
                   <span className="text-xs font-bold text-chart-ink">小抄（忘了可以看，不是考試）</span>
@@ -111,10 +171,14 @@ export function Prompt({ scenario, starting, micError, onBack, onStart }: Props)
             <OpenerHints openers={openers} variant="list" />
           </section>
 
-          <section className="flex flex-col gap-2">
-            <h2 className="m-0 text-[13px] font-bold text-muted">講完後你會看到這三種標記</h2>
-            <Legend />
-          </section>
+          {!picture && (
+            <section className="flex flex-col gap-2">
+              <h2 className="m-0 text-[13px] font-bold text-muted">講完後你會看到這三種標記</h2>
+              <Legend />
+            </section>
+          )}
+
+          {!picture && <ExpertPicker disabled={starting} onPick={(id) => onExpert(id, moved ? guess : null)} />}
         </div>
 
         <aside className="hidden lg:block">
@@ -122,6 +186,7 @@ export function Prompt({ scenario, starting, micError, onBack, onStart }: Props)
             <Guess id="guess-wide" who={aud.label} guess={guess} moved={moved} onChange={(v) => (setGuess(v), setMoved(true))} />
             <StartButton starting={starting} onClick={start} />
             {note}
+            {offer}
           </div>
         </aside>
       </main>
@@ -130,6 +195,7 @@ export function Prompt({ scenario, starting, micError, onBack, onStart }: Props)
         <Guess id="guess-phone" who={aud.label} guess={guess} moved={moved} onChange={(v) => (setGuess(v), setMoved(true))} />
         <StartButton starting={starting} onClick={start} />
         {note}
+        {offer}
       </div>
     </div>
   );

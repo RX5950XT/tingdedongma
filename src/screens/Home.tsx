@@ -81,7 +81,7 @@ const FEATURED: { id: Exclude<TopicId, 'free'>; desc: string }[] = [
   { id: 'scam', desc: '又急又氣的時候，關心最容易變成責備。' },
   { id: 'busy_today', desc: '你今天正在評一場 AI 比賽，回家怎麼講？' },
 ];
-const OTHERS: Exclude<TopicId, 'free'>[] = ['my_major', 'student_report'];
+const OTHERS: Exclude<TopicId, 'free'>[] = ['my_major', 'student_report', 'describe_picture'];
 
 function Featured({ onPick }: { onPick: (s: Scenario) => void }) {
   return (
@@ -172,7 +172,7 @@ function FreeComposer({ onPick }: { onPick: (s: Scenario) => void }) {
   );
 }
 
-export function Home({ onPick }: { onPick: (s: Scenario) => void }) {
+export function Home({ onPick, onDemo }: { onPick: (s: Scenario) => void; onDemo: () => void }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto w-full max-w-6xl px-5 pt-5 lg:px-10 lg:pt-8">
@@ -227,7 +227,12 @@ export function Home({ onPick }: { onPick: (s: Scenario) => void }) {
       </main>
 
       <footer className="mx-auto mt-auto flex w-full max-w-6xl flex-col gap-1 px-5 pt-4 pb-8 text-[13px] leading-relaxed text-muted lg:flex-row lg:justify-between lg:px-10">
-        <span>{COPY.tips}</span>
+        <span>
+          {COPY.tips}
+          <button type="button" onClick={onDemo} className="ml-2 cursor-pointer font-bold text-chart-ink underline decoration-chart-mist decoration-2 underline-offset-4 hover:decoration-chart">
+            沒有麥克風？先看示範
+          </button>
+        </span>
         <span>{COPY.privacy}</span>
       </footer>
     </div>

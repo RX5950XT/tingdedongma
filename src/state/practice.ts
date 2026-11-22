@@ -1,4 +1,5 @@
 // One practice run: mic + VAD + segment queue, exposed as an external store for React (useSyncExternalStore).
+// The demo (state/demo.ts) implements the same PracticeLike surface without a mic or any API.
 import type { Mic } from '../audio/mic';
 import { SegmentQueue, type Row } from '../audio/segmentQueue';
 import type { Scenario } from '../content/topics';
@@ -9,21 +10,70 @@ export interface PracticeState {
   /** Talk time accumulated before the current utterance. */
   speakMs: number;
   speakingSince: number | null;
+  /** When the last utterance ended (silence rescue counts from here); null before the first one. */
+  lastSpeechEndAt: number | null;
   suspended: boolean;
 }
+
+export interface PracticeLike {
+  readonly demo: boolean;
+  readonly analyser: AnalyserNode | null;
+  subscribe: (fn: () => void) => () => void;
+  snapshot: () => PracticeState;
+  checkSuspended: () => void;
+  resume: () => Promise<void>;
+  finish: () => Promise<PracticeState>;
+  abort: () => Promise<void>;
+}
+
+export const EMPTY_STATE: PracticeState = { rows: [], speaking: false, speakMs: 0, speakingSince: null, lastSpeechEndAt: null, suspended: false };
 
 const SETTLE_TIMEOUT_MS = 13_000;
 
 /** The VAD + onnxruntime bundle is large; load it on the topic page, not on home. */
 export const loadMic = () => import('../audio/mic');
 
-export class Practice {
-  private state: PracticeState = { rows: [], speaking: false, speakMs: 0, speakingSince: null, suspended: false };
+/** Shared store plumbing for the real practice and the demo. */
+export class Store {
+  protected state: PracticeState = EMPTY_STATE;
   private readonly listeners = new Set<() => void>();
+
+  subscribe = (fn: () => void): (() => void) => {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  };
+
+  snapshot = (): PracticeState => this.state;
+
+  protected set(patch: Partial<PracticeState>): void {
+    this.state = { ...this.state, ...patch };
+    this.listeners.forEach((fn) => fn());
+  }
+
+  protected startClock(): void {
+    this.set({ speaking: true, speakingSince: Date.now() });
+  }
+
+  protected stopClock(): void {
+    const { speakingSince, speakMs } = this.state;
+    const now = Date.now();
+    this.set({ speaking: false, speakingSince: null, speakMs: speakMs + (speakingSince ? now - speakingSince : 0), lastSpeechEndAt: now });
+  }
+
+  protected upsert(row: Row): void {
+    const rows = this.state.rows.filter((r) => r.seq !== row.seq).concat(row).sort((a, b) => a.seq - b.seq);
+    this.set({ rows });
+  }
+}
+
+export class Practice extends Store implements PracticeLike {
+  readonly demo = false;
   private readonly queue: SegmentQueue;
   private mic: Mic | null = null;
+  private utt = 0;
 
   private constructor(scenario: Scenario) {
+    super();
     this.queue = new SegmentQueue(scenario, (row) => this.upsert(row));
   }
 
@@ -33,9 +83,12 @@ export class Practice {
     const p = new Practice(scenario);
     const { openMic } = await loadMic();
     const micPromise = openMic(context, {
-      onSpeechStart: () => p.set({ speaking: true, speakingSince: Date.now() }),
+      onSpeechStart: () => {
+        p.utt++;
+        p.startClock();
+      },
       onSpeechEnd: () => p.stopClock(),
-      onSegment: (samples) => p.queue.push(samples),
+      onSegment: (samples) => p.queue.push(samples, p.utt),
     });
     try {
       p.mic = await micPromise;
@@ -49,28 +102,6 @@ export class Practice {
 
   get analyser(): AnalyserNode | null {
     return this.mic?.analyser ?? null;
-  }
-
-  subscribe = (fn: () => void): (() => void) => {
-    this.listeners.add(fn);
-    return () => this.listeners.delete(fn);
-  };
-
-  snapshot = (): PracticeState => this.state;
-
-  private set(patch: Partial<PracticeState>): void {
-    this.state = { ...this.state, ...patch };
-    this.listeners.forEach((fn) => fn());
-  }
-
-  private stopClock(): void {
-    const { speakingSince, speakMs } = this.state;
-    this.set({ speaking: false, speakingSince: null, speakMs: speakMs + (speakingSince ? Date.now() - speakingSince : 0) });
-  }
-
-  private upsert(row: Row): void {
-    const rows = this.state.rows.filter((r) => r.seq !== row.seq).concat(row).sort((a, b) => a.seq - b.seq);
-    this.set({ rows });
   }
 
   checkSuspended(): void {
