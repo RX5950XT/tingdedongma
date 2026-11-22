@@ -111,6 +111,8 @@ export function locate(transcript: string, raw: SegmentOutput['candidates']): Ca
     const text = toTaiwan(c.text.trim());
     const start = text ? transcript.indexOf(text) : -1;
     if (start < 0 || seen.has(text)) continue;
+    // A lone character (e.g. 「簡」 from a forced cut mid-word) is never a word the listener can stumble on.
+    if (c.type === 'term' && [...text.replace(/[\s\p{P}]/gu, '')].length < 2) continue;
     seen.add(text);
     found.push({ type: c.type, text, start, alternatives: c.alternatives.map((a) => toTaiwan(a.trim()).replace(/[。．.]+$/u, '')).filter(Boolean) });
   }
