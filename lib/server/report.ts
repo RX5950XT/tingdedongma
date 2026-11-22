@@ -40,7 +40,11 @@ const clip = (s: string, n: number) => [...toTaiwan(s.trim())].slice(0, n).join(
 
 /** Index of the clearest non-empty sentence; one option needs no model call. */
 export async function bestSentence(body: ReportBody): Promise<number> {
-  const options = body.sentences.map((text, i) => ({ key: `s${i}`, text: text.trim(), i })).filter((o) => o.text).slice(0, MAX_BEST_OPTIONS);
+  // Prefer sentences with nothing marked: praising a sentence that also holds a marked word reads as mixed signals.
+  const marked = [...body.words, ...body.pressure.map((p) => p.text)];
+  const all = body.sentences.map((text, i) => ({ key: `s${i}`, text: text.trim(), i })).filter((o) => o.text);
+  const clean = all.filter((o) => !marked.some((m) => o.text.includes(m)));
+  const options = (clean.length ? clean : all).slice(0, MAX_BEST_OPTIONS);
   if (options.length <= 1) return options[0]?.i ?? 0;
   const m = config.models();
   const ask = (model: string) =>
