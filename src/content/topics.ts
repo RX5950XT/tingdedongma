@@ -9,18 +9,40 @@ export type AudienceId =
   | 'student'
   | 'blind_friend';
 
-export type TopicId = 'sanhao' | 'scam' | 'busy_today' | 'my_major' | 'student_report' | 'describe_picture';
+export type TopicId = 'sanhao' | 'scam' | 'busy_today' | 'my_major' | 'student_report' | 'describe_picture' | 'free';
 
-export const AUDIENCES: Record<AudienceId, { label: string; description: string }> = {
-  child: { label: '孩子', description: '國小三年級的孩子（約 9 歲），沒有特別的背景知識' },
-  child6: { label: '6 歲的孩子', description: '6 歲的幼兒園大班孩子，認得的字很少' },
-  foreign_student: { label: '外籍同學', description: '剛來臺灣半年的外籍同學，日常中文還可以，但不懂成語和專業用語' },
-  parent: { label: '爸媽', description: '70 歲左右的爸媽，會用 LINE，但不熟網路和詐騙手法' },
-  family: { label: '家人', description: '不熟科技的家人' },
-  teen: { label: '國中生', description: '國中二年級的學生' },
-  student: { label: '學生', description: '大學一年級的學生，剛交出第一份報告' },
-  blind_friend: { label: '看不見的朋友', description: '一位看不見的朋友' },
+export const AUDIENCES: Record<AudienceId, { label: string; who: string; description: string }> = {
+  child: { label: '孩子', who: '國小三年級的孩子（約 9 歲）', description: '國小三年級的孩子（約 9 歲），沒有特別的背景知識' },
+  child6: { label: '6 歲的孩子', who: '幼兒園大班的孩子（6 歲）', description: '6 歲的幼兒園大班孩子，認得的字很少' },
+  foreign_student: { label: '外籍同學', who: '剛來臺灣半年的外籍同學', description: '剛來臺灣半年的外籍同學，日常中文還可以，但不懂成語和專業用語' },
+  parent: { label: '爸媽', who: '70 歲左右的爸媽', description: '70 歲左右的爸媽，會用 LINE，但不熟網路和詐騙手法' },
+  family: { label: '家人', who: '不熟科技的家人', description: '不熟科技的家人' },
+  teen: { label: '國中生', who: '國中二年級的學生', description: '國中二年級的學生' },
+  student: { label: '大學生', who: '大學一年級的學生', description: '大學一年級的學生，剛交出第一份報告' },
+  blind_friend: { label: '看不見的朋友', who: '一位看不見的朋友', description: '一位看不見的朋友' },
 };
+
+/** Listeners offered in free mode (SPEC §6.1 audiences minus the picture-description mode). */
+export const FREE_AUDIENCES: AudienceId[] = ['child', 'child6', 'teen', 'student', 'parent', 'family', 'foreign_student'];
+export const FREE_TITLE_MAX = 40;
+
+/** What one practice is about: a preset topic, or free mode with the user's own title and listener. */
+export interface Scenario {
+  topic: TopicId;
+  audience: AudienceId;
+  title: string;
+}
+
+export function presetScenario(topic: Exclude<TopicId, 'free'>): Scenario {
+  const t = TOPICS[topic];
+  return { topic, audience: t.audience, title: t.title };
+}
+
+/** Free-mode titles are user text that reaches a prompt: one line, no control characters, capped. */
+export function cleanTitle(raw: string): string {
+  // oxlint-disable-next-line no-control-regex -- stripping control characters is the point
+  return raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, FREE_TITLE_MAX);
+}
 
 export interface Topic {
   id: TopicId;
@@ -70,6 +92,13 @@ export const TOPICS: Record<TopicId, Topic> = {
     audience: 'student',
     audienceNote: '大學一年級的學生',
     openers: ['你這份報告最好的地方是……', '如果再……會更好', '下次可以試試……'],
+  },
+  free: {
+    id: 'free',
+    title: '自由模式',
+    audience: 'child',
+    audienceNote: '',
+    openers: ['我想跟你說的是……', '舉個例子，就像……', '所以，你可以……'],
   },
   describe_picture: {
     id: 'describe_picture',

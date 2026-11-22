@@ -16,6 +16,11 @@ export const COPY = {
   micFailed: '麥克風準備到一半停住了，請重新整理頁面再按一次開始。',
   nearlyDone: '差不多了，可以按完成',
   tooBusy: '今天練習的人太多了，等一下再試試好嗎？',
+  freeTitle: '自由模式：你自己出題',
+  freeWho: '說給誰聽？',
+  freeWhat: '你想跟他講什麼？',
+  freeHint: '例如：跟爸媽說明什麼是雲端備份',
+  freeGo: '用這題練習',
 } as const;
 
 const REACTIONS: Record<Exclude<ListenerMood, 'neutral'>, string[]> = {

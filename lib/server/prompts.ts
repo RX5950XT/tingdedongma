@@ -1,5 +1,5 @@
 // All model prompts (SPEC §7, §8, §9). Adjust wording after evaluation, keep the principles.
-import { AUDIENCES, TOPICS, type AudienceId, type TopicId } from '../../src/content/topics.js';
+import { AUDIENCES, type AudienceId } from '../../src/content/topics.js';
 
 export const SEGMENT_SYSTEM = `你是「聽的人的耳朵」。你會收到一小段臺灣人說的中文語音（約 2–8 秒，可能夾雜 AI、App、LINE 等英文詞），以及「聽眾是誰」「講者正在講什麼題目」「前面說過的話」。
 
@@ -24,19 +24,19 @@ export const SEGMENT_SYSTEM = `你是「聽的人的耳朵」。你會收到一�
    - 不使用任何宗教用語（佛法、菩薩、功德、業、修行等）。
    - 用臺灣用語、臺灣繁體字。`;
 
-export function segmentUserText(audience: AudienceId, topic: TopicId, context: string[]): string {
+export function segmentUserText(audience: AudienceId, title: string, context: string[]): string {
   return [
     `聽眾：${AUDIENCES[audience].description}`,
-    `題目：${TOPICS[topic].title}`,
+    `題目：${title}`,
     `前面說過的話（只供理解，不要寫進 transcript）：${context.join(' ') || '（這是第一句）'}`,
     '請只聽寫以下這段語音。',
   ].join('\n');
 }
 
-export function decisionState(audience: AudienceId, topic: TopicId, transcript: string): string {
+export function decisionState(audience: AudienceId, title: string, transcript: string): string {
   return [
     `聽眾：${AUDIENCES[audience].description}`,
-    `情境：講者正在跟這位聽眾講「${TOPICS[topic].title}」。`,
+    `情境：講者正在跟這位聽眾講「${title}」。`,
     `講者剛剛說的這句話：「${transcript}」`,
   ].join('\n');
 }

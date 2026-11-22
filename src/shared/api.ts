@@ -22,6 +22,7 @@ export interface SegmentRequest {
   audience: AudienceId;
   audioBase64: string;
   context: string[];
+  title?: string;
 }
 
 export interface SegmentResult {

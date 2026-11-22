@@ -6,7 +6,7 @@ import { toTaiwan } from '../lib/server/opencc.js';
 import { decisionQuestions, decisionState, SEGMENT_SYSTEM, segmentUserText } from '../lib/server/prompts.js';
 import { SEGMENT_JSON_SCHEMA, SegmentOutput, parseJson } from '../lib/server/schemas.js';
 import { pcm16ToWav } from '../lib/server/wav.js';
-import type { TopicId } from '../src/content/topics.js';
+import { TOPICS, type TopicId } from '../src/content/topics.js';
 
 const OUT = 'eval/phase0';
 mkdirSync(OUT, { recursive: true });
@@ -89,7 +89,7 @@ async function asrOnce(model: string, b64: string, clipIdx: number, dataUrl: boo
       {
         role: 'user',
         content: [
-          { type: 'text', text: segmentUserText(clip.topic === 'sanhao' ? 'child' : clip.topic === 'scam' ? 'parent' : 'family', clip.topic, []) },
+          { type: 'text', text: segmentUserText(clip.topic === 'sanhao' ? 'child' : clip.topic === 'scam' ? 'parent' : 'family', TOPICS[clip.topic].title, []) },
           { type: 'input_audio', input_audio: { data: dataUrl ? `data:audio/wav;base64,${b64}` : b64, format: 'wav' } },
         ],
       },
@@ -144,7 +144,7 @@ async function probeDecisions() {
   md.push('## 3. Decisions', '', '| 模型 | data_collection:deny | 結果 | 延遲 ms | 成本 USD | 實踐 pNot | 身口意 pNot | 身口意 adult | 其實很簡單 pressure | 老師應該教過吧 pressure | 喜歡 pNot（負例） |', '|---|---|---|---|---|---|---|---|---|---|---|');
   const body = (model: string, privacy: boolean) => ({
     model,
-    state: decisionState('child', 'sanhao', '三好四給其實很簡單，就是身口意的實踐。這個你們老師應該教過吧？我很喜歡幫助別人。'),
+    state: decisionState('child', TOPICS.sanhao.title, '三好四給其實很簡單，就是身口意的實踐。這個你們老師應該教過吧？我很喜歡幫助別人。'),
     questions: {
       t0_understand: decisionQuestions.understand('實踐'),
       t1_understand: decisionQuestions.understand('身口意'),

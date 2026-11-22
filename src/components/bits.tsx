@@ -1,58 +1,94 @@
-// Small shared pieces: brand mark, legend, opener hints, waveform.
+// Small shared pieces: brand mark, wordmark, legend, opener hints, waveform, icons.
 import { useEffect, useRef } from 'react';
+import { COPY } from '../copy';
 
-export function BrandMark({ size = 38 }: { size?: number }) {
+/** Logo: a cobalt chart card holding an ear drawn as a question mark; the dot is the one annotation. */
+export function BrandMark({ size = 36 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <circle cx="20" cy="20" r="18" stroke="#0E6B7F" strokeWidth="2" />
-      <circle cx="20" cy="20" r="11" stroke="#0E6B7F" strokeWidth="2" opacity="0.55" />
-      <circle cx="20" cy="20" r="4" fill="#0E6B7F" />
-      <path d="M20 20 L33 9" stroke="#EA580C" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="29" cy="12" r="2.5" fill="#EA580C" />
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" className="shrink-0">
+      <rect width="40" height="40" rx="11" fill="#1F4FA3" />
+      <path d="M13.5 16.5a6.5 6.5 0 1 1 10.6 5c-2.3 1.8-3.6 3-3.6 5.6" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M17.6 16.6a2.6 2.6 0 0 1 4.6-1.4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity="0.7" />
+      <circle cx="20.5" cy="32" r="2.6" fill="#FDBA74" />
     </svg>
+  );
+}
+
+export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <BrandMark size={size === 'lg' ? 40 : 34} />
+      <span className={`font-round ${size === 'lg' ? 'text-[24px]' : 'text-[21px]'} leading-none tracking-wide text-ink`}>{COPY.title}</span>
+    </span>
   );
 }
 
 export function Legend({ compact = false }: { compact?: boolean }) {
   return (
-    <div className={`flex flex-wrap gap-x-3 gap-y-1 ${compact ? 'text-xs' : 'text-[13px]'} text-ink-2`}>
-      <span className="flex items-center gap-1.5">
+    <ul className={`m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 ${compact ? 'text-xs' : 'text-[13px]'} text-ink-2`} aria-label="標記圖例">
+      <li className="flex items-center gap-1.5">
         <span className="mark-jargon">{compact ? '聽不懂' : '術語'}</span>
         {!compact && '他可能聽不懂的詞'}
-      </span>
-      <span className="flex items-center gap-1.5">
+      </li>
+      <li className="flex items-center gap-1.5">
         <span className="mark-maybe">{compact ? '可能' : '實踐'}</span>
         {!compact && '可能聽不懂'}
-      </span>
-      <span className="flex items-center gap-1.5">
+      </li>
+      <li className="flex items-center gap-1.5">
         <span className="mark-pressure">{compact ? '不敢問' : '很簡單'}</span>
         {!compact && '讓人不敢問、或覺得被唸的話'}
-      </span>
-    </div>
+      </li>
+    </ul>
   );
 }
 
 export function OpenerHints({ openers, variant }: { openers: readonly string[]; variant: 'list' | 'chips' }) {
   if (variant === 'chips') {
     return (
-      <div className="flex flex-wrap gap-1.5 text-xs text-faint">
+      <ol className="m-0 flex list-none flex-wrap gap-1.5 p-0 text-[13px] text-ink-2">
         {openers.map((o, i) => (
-          <span key={o} className="rounded-full border border-line px-2.5 py-0.5">
-            {i + 1} {o}
-          </span>
+          <li key={o} className="flex items-center gap-1.5 rounded-full border border-line bg-paper py-1 pr-3 pl-1">
+            <span className="grid size-5 place-items-center rounded-full bg-chart-soft font-round text-xs text-chart-ink">{i + 1}</span>
+            {o}
+          </li>
         ))}
-      </div>
+      </ol>
     );
   }
   return (
-    <ol className="flex flex-col gap-1.5">
+    <ol className="m-0 flex list-none flex-col gap-2 p-0">
       {openers.map((o, i) => (
-        <li key={o} className="flex items-center gap-3 rounded-[14px] border border-line bg-white px-3.5 py-2">
-          <span className="grid size-[26px] shrink-0 place-items-center rounded-full bg-teal font-num text-sm font-bold text-white">{i + 1}</span>
-          <span className="text-base font-bold">「{o}」</span>
+        <li key={o} className="flex items-center gap-3">
+          <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-chart font-round text-base text-white">{i + 1}</span>
+          <span className="text-base font-bold text-ink">「{o}」</span>
         </li>
       ))}
     </ol>
+  );
+}
+
+export function MicIcon({ size = 30 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="7" y="2" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M4 10a6 6 0 0 0 12 0M10 16v2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function BackIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M11 4L6 9l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ArrowIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M4 9h10M10 5l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -68,7 +104,7 @@ export function Waveform({ analyser, active }: { analyser: AnalyserNode | null; 
       bars.current.forEach((el, i) => {
         if (!el) return;
         const v = data[2 + i * 3] / 255;
-        el.style.height = `${6 + Math.round(v * 22)}px`;
+        el.style.transform = `scaleY(${0.25 + v * 0.75})`;
       });
       raf = requestAnimationFrame(tick);
     };
@@ -83,7 +119,7 @@ export function Waveform({ analyser, active }: { analyser: AnalyserNode | null; 
           ref={(el) => {
             bars.current[i] = el;
           }}
-          className={`inline-block h-1.5 w-1 rounded-sm transition-[height] duration-75 ${active ? 'bg-teal' : 'bg-line-2'}`}
+          className={`inline-block h-7 w-1 origin-center scale-y-25 rounded-full transition-transform duration-75 ${active ? 'bg-chart' : 'bg-line-2'}`}
         />
       ))}
     </span>

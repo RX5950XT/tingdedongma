@@ -1,6 +1,6 @@
 // Ordered segment queue (SPEC §5.2): increasing seq, at most 2 requests in flight, 12 s timeout per segment.
 import { postSegment } from '../api/client';
-import type { AudienceId, TopicId } from '../content/topics';
+import type { Scenario } from '../content/topics';
 import type { SegmentResult } from '../shared/api';
 import { floatToWavBase64 } from './wav';
 
@@ -20,13 +20,11 @@ export class SegmentQueue {
   private inFlight = 0;
   private waiting: { seq: number; audio: string }[] = [];
   private transcripts = new Map<number, string>();
-  private readonly topic: TopicId;
-  private readonly audience: AudienceId;
+  private readonly scenario: Scenario;
   private readonly onRow: (row: Row) => void;
 
-  constructor(topic: TopicId, audience: AudienceId, onRow: (row: Row) => void) {
-    this.topic = topic;
-    this.audience = audience;
+  constructor(scenario: Scenario, onRow: (row: Row) => void) {
+    this.scenario = scenario;
     this.onRow = onRow;
   }
 
@@ -56,7 +54,14 @@ export class SegmentQueue {
   private async send(seq: number, audioBase64: string): Promise<void> {
     try {
       const result = await postSegment(
-        { seq, topic: this.topic, audience: this.audience, audioBase64, context: this.context(seq) },
+        {
+          seq,
+          topic: this.scenario.topic,
+          audience: this.scenario.audience,
+          audioBase64,
+          context: this.context(seq),
+          ...(this.scenario.topic === 'free' ? { title: this.scenario.title } : {}),
+        },
         AbortSignal.timeout(TIMEOUT_MS),
       );
       if (result.transcript) this.transcripts.set(seq, result.transcript);

@@ -1,7 +1,7 @@
 // One practice run: mic + VAD + segment queue, exposed as an external store for React (useSyncExternalStore).
 import type { Mic } from '../audio/mic';
 import { SegmentQueue, type Row } from '../audio/segmentQueue';
-import type { AudienceId, TopicId } from '../content/topics';
+import type { Scenario } from '../content/topics';
 
 export interface PracticeState {
   rows: Row[];
@@ -23,14 +23,14 @@ export class Practice {
   private readonly queue: SegmentQueue;
   private mic: Mic | null = null;
 
-  private constructor(topic: TopicId, audience: AudienceId) {
-    this.queue = new SegmentQueue(topic, audience, (row) => this.upsert(row));
+  private constructor(scenario: Scenario) {
+    this.queue = new SegmentQueue(scenario, (row) => this.upsert(row));
   }
 
   /** Call from a click handler (opens the mic synchronously enough for iOS). */
-  static async start(topic: TopicId, audience: AudienceId): Promise<Practice> {
+  static async start(scenario: Scenario): Promise<Practice> {
     const context = new AudioContext(); // before any await: iOS only allows this inside the tap
-    const p = new Practice(topic, audience);
+    const p = new Practice(scenario);
     const { openMic } = await loadMic();
     const micPromise = openMic(context, {
       onSpeechStart: () => p.set({ speaking: true, speakingSince: Date.now() }),

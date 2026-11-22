@@ -1,25 +1,30 @@
 @import "tailwindcss";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/huninn/400.css";
 
-/* Tokens from the design prototype (SPEC header link). CJK uses system fonts: no web-font download on phones. */
+/* World: the classroom wall chart. Cobalt chart bands on chalk-white, rounded Huninn display, navy ink.
+   Orange and purple are reserved for the three marks (one colour per meaning) and appear nowhere else. */
 @theme {
   --font-sans: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  --font-num: "Space Grotesk", system-ui, sans-serif;
+  --font-round: "Huninn", "PingFang TC", "Microsoft JhengHei", sans-serif;
 
-  --color-ground: #f3f5f7;
-  --color-ink: #14202b;
-  --color-ink-2: #33414e;
-  --color-muted: #52606d;
-  --color-faint: #7b8794;
-  --color-line: #dde3e8;
-  --color-line-2: #c7d0d9;
-  --color-well: #e4e8ec;
+  --color-ground: #f4f7fb;
+  --color-paper: #ffffff;
+  --color-ink: #0f1e3a;
+  --color-ink-2: #2c3b57;
+  --color-muted: #4d5b75;
+  --color-faint: #5d6a84;
+  --color-line: #d5dce8;
+  --color-line-2: #b3bfd3;
+  --color-well: #e8edf5;
 
-  --color-teal: #0e6b7f;
-  --color-teal-dark: #0a5263;
-  --color-teal-soft: #e3f1f3;
-  --color-teal-mist: #d3e9ec;
+  --color-chart: #1f4fa3;
+  --color-chart-ink: #153a7c;
+  --color-chart-soft: #e3eaf7;
+  --color-chart-mist: #c8d6ef;
+  --color-chart-night: #0d2552;
+
+  --color-leaf: #1f7a48;
+  --color-leaf-soft: #e0f1e7;
 
   --color-term: #ea580c;
   --color-term-ink: #9a3412;
@@ -29,12 +34,18 @@
   --color-soft: #7c3aed;
   --color-soft-ink: #5b21b6;
   --color-soft-glow: #c4b5fd;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
   background: var(--color-ground);
   color: var(--color-ink);
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  caret-color: var(--color-chart);
+  accent-color: var(--color-chart);
+  scrollbar-color: var(--color-line-2) transparent;
 }
 
 body {
@@ -42,17 +53,28 @@ body {
   font-family: var(--font-sans);
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-teal);
-  outline-offset: 2px;
+::selection {
+  background: var(--color-chart-mist);
+  color: var(--color-ink);
 }
 
-/* Three mark shapes must differ by shape, not only colour (SPEC §4.0). */
+:focus-visible {
+  outline: 3px solid var(--color-chart);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Three mark shapes must differ by shape, not only colour (SPEC §4.0). A marked word never breaks across lines. */
+.mark-jargon,
+.mark-maybe,
+.mark-pressure {
+  white-space: nowrap;
+}
 .mark-jargon {
   color: var(--color-term-ink);
   background: var(--color-term-bg);
   border-bottom: 3px solid var(--color-term);
-  border-radius: 6px;
+  border-radius: 5px 5px 0 0;
   padding: 0 3px;
   font-weight: 700;
 }
@@ -70,15 +92,79 @@ body {
   text-underline-offset: 6px;
 }
 
+/* Signature: the plain alternative sits over the word like 注音 on a wall chart (see Annotated.tsx). */
+.annot {
+  position: relative;
+  white-space: nowrap;
+}
+.annot-note {
+  position: absolute;
+  bottom: calc(100% + 0.1em);
+  left: 50%;
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  font-family: var(--font-round);
+  font-size: 0.56em;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: note-in 420ms var(--ease-out-expo) both;
+}
+.annot-note.tone-term {
+  color: var(--color-term-ink);
+}
+.annot-note.tone-pressure {
+  color: var(--color-soft-ink);
+}
+@keyframes note-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+    filter: blur(2px);
+  }
+}
+
+/* "What the listener heard": empty 田字格 cells with faint guide lines instead of the word. */
+.grid-cell {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin: 0 0.04em;
+  vertical-align: -0.16em;
+  border: 1.5px solid var(--color-line-2);
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--color-line), var(--color-line)) center / 100% 1px no-repeat,
+    linear-gradient(var(--color-line), var(--color-line)) center / 1px 100% no-repeat,
+    var(--color-paper);
+}
+
 @keyframes mark-in {
-  from { background-color: transparent; border-color: transparent; text-decoration-color: transparent; }
+  from {
+    background-color: transparent;
+    border-color: transparent;
+    text-decoration-color: transparent;
+  }
 }
 .mark-enter {
   animation: mark-in 300ms ease-out both;
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.rise {
+  animation: rise 360ms var(--ease-out-expo) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }

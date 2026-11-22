@@ -1,6 +1,6 @@
 // /api/segment pipeline (SPEC §6.3): listen + loose proposals (Gemini) → strict judging (Decisions) → marks.
 import { z } from 'zod';
-import { AUDIENCES, TOPICS, type AudienceId, type TopicId } from '../../src/content/topics.js';
+import { AUDIENCES, cleanTitle, FREE_TITLE_MAX, TOPICS, type AudienceId, type TopicId } from '../../src/content/topics.js';
 import type { ListenerMood, Mark, SegmentResult } from '../../src/shared/api.js';
 import { config } from './config.js';
 import { log } from './log.js';
@@ -19,8 +19,16 @@ export const SegmentBody = z.object({
   audience: z.enum(Object.keys(AUDIENCES) as [AudienceId, ...AudienceId[]]),
   audioBase64: z.string().min(100).max(MAX_AUDIO_B64),
   context: z.array(z.string().max(300)).max(2),
+  /** Free mode only: the user's own topic. Preset topics always use the server's title. */
+  title: z.string().max(FREE_TITLE_MAX * 2).optional(),
 });
 export type SegmentBody = z.infer<typeof SegmentBody>;
+
+/** The topic title the prompts see. Free text is cleaned; an empty free title falls back to a neutral one. */
+export function titleOf(body: Pick<SegmentBody, 'topic' | 'title'>): string {
+  if (body.topic !== 'free') return TOPICS[body.topic].title;
+  return cleanTitle(body.title ?? '') || '講者自己選的題目';
+}
 
 /** Seconds of audio in a 16-bit PCM WAV, or null when the header is not a WAV we accept. */
 export function wavSeconds(b64: string): number | null {
@@ -74,7 +82,7 @@ async function listen(body: SegmentBody): Promise<{ transcript: string; candidat
         {
           role: 'user',
           content: [
-            { type: 'text', text: segmentUserText(body.audience, body.topic, body.context) },
+            { type: 'text', text: segmentUserText(body.audience, titleOf(body), body.context) },
             { type: 'input_audio', input_audio: { data: body.audioBase64, format: 'wav' } },
           ],
         },
@@ -102,7 +110,7 @@ export function locate(transcript: string, raw: SegmentOutput['candidates']): Ca
     const start = text ? transcript.indexOf(text) : -1;
     if (start < 0 || seen.has(text)) continue;
     seen.add(text);
-    found.push({ type: c.type, text, start, alternatives: c.alternatives.map((a) => toTaiwan(a.trim())).filter(Boolean) });
+    found.push({ type: c.type, text, start, alternatives: c.alternatives.map((a) => toTaiwan(a.trim()).replace(/[。．.]+$/u, '')).filter(Boolean) });
   }
   return found.sort((a, b) => a.start - b.start);
 }
@@ -120,7 +128,7 @@ async function judge(body: SegmentBody, transcript: string, cands: Candidate[]):
   const r = await decisions(
     {
       model: config.models().decider,
-      state: decisionState(body.audience, body.topic, transcript),
+      state: decisionState(body.audience, titleOf(body), transcript),
       questions,
       provider: { data_collection: 'deny' },
     },
