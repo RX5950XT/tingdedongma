@@ -19,12 +19,14 @@ web
 Not "speak better" coaching. It is the listener's ear: a generative model proposes loosely, a calibrated decision model judges strictly; marks are about words, never the person.
 
 ## Operating Context
-- Phone portrait (iPhone Safari, Android Chrome) and laptop (Chrome / Safari / Edge) are both first-class.
+- Phone portrait (Android Chrome) and laptop (Chrome / Edge) are both first-class. Safari / iOS is out of scope (docs/DECISIONS.md, 2026-11-22).
 - Spoken Taiwan Mandarin with English words mixed in; quiet room; mic only, never camera.
 - Free mode: besides preset scenarios, users can pick any listener and type their own topic.
 
 ## Capabilities and Constraints
-- Flow: home (auto-playing example) → topic page (guess slider, openers, legend) → live radar (captions, listener face, rephrase card) → report → retry.
+- Flow: home (auto-playing example) → topic page (guess slider, openers, legend) → live radar (captions, listener face, rephrase card) → report → retry → before/after compare → word card.
+- Mode two 「說給看不見的人聽」: describe a picture; deictic words (這邊、那個) are marked by plain string matching, then 6 key elements are judged covered or not.
+- Demo mode: the whole flow runs on fixed data with no mic and no AI calls.
 - Three mark kinds must differ by shape, not only colour: jargon (orange solid underline + tint), maybe_jargon (orange dashed underline), pressure (purple wavy underline).
 - No login, no stored audio or transcripts; prediction and word cards live only in the browser.
 - No external CDN for fonts or VAD model.

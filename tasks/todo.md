@@ -1,11 +1,11 @@
 # todo（交接用，≤100 行）
 
-規格：`docs/SPEC.md`｜決策：`docs/DECISIONS.md`｜產品：`PRODUCT.md`｜視覺：`DESIGN.md`（教室掛圖風格）｜說明：`README.md`
+規格：`docs/SPEC.md`｜決策：`docs/DECISIONS.md`｜產品：`docs/PRODUCT.md`｜視覺：`DESIGN.md`（教室掛圖風格）｜說明：`README.md`
 
 ## 現況（2026-11-22）
 - Phase 0–3 完成並上線 https://tingdedongma.vercel.app 。
 - 畫面：首頁 → 出題頁 → 即時雷達 → 報告 → 再說一次 → 前後對照；詞卡；模式二（說給看不見的人聽）；示範模式。
-- 模型：聽寫 Gemini 3.1 Flash Lite｜裁判 bison-1（429 重試一次，再退 groundhog-1）｜報告 Gemini 3.5 Flash Lite（Gemini 4 Hydrogen 在 BYOK 金鑰上 429）｜TTS Gemini 3.8 Flash Lite TTS＋Leda。
+- 模型（`/api/health` 可查）：聽寫＋追問 Gemini 3.1 Flash Lite｜裁判 bison-1（429 重試一次，再退 groundhog-1；11/22 複查 10 支後維持，`eval/results/decisions-recheck.md`）｜報告 Gemini 3.5 Flash Lite（Gemini 4 Hydrogen 在 BYOK 金鑰上 429）｜TTS Gemini 3.8 Flash Lite TTS＋Leda。
 - 程式結構：
   - `lib/server/`：segment（含 carry、模式二指示詞）、report、extras（追問／模式二／TTS）、ratelimit、safety（禁用詞）。
   - `src/state/`：practice（真麥克風）＋ demo（寫死資料），同一個 PracticeLike 介面。
@@ -13,6 +13,7 @@
   - `src/data/`：demoFixtures、experts（只給瀏覽器用；`src/content/` 會被伺服器一起編譯，不能放這裡）。
 - 防濫用：token 內計數＋ Vercel Firewall 規則 `api-per-ip`（/api/* 每 IP 每分鐘 60）。
 - 監測：`.github/workflows/health.yml` 每小時 deep 檢查，失敗 GitHub 寄信。
+- 支援範圍：Chrome／Edge（桌機與 Android）。Logo＝`BrandMark`＝`public/favicon.svg`＋icon PNG＋manifest。
 
 ## 待辦
 - [ ] 使用者用 Android Chrome 實測完整流程（含 TTS 播放、存詞卡圖片）。支援範圍只到 Chrome／Edge，不測 Safari
@@ -39,3 +40,6 @@
 - React effect 不要寫成有回傳值的箭頭函式；原生 `<ruby>` 會撐開詞 → 用 `Annotated`。
 - bison-1 與 TTS 突發請求會 429。
 - tsx 跑 scratchpad 的 .mts 要用 `file:///D:/...` 匯入路徑。
+- `eval-decisions.ts` 會覆寫 `eval/results/decisions.md`（門檻的依據）；複查別的模型時先備份，結果另存。
+- 不要跑 prettier：專案沒有設定檔，會把整個檔案改成雙引號。
+- impeccable 只讀根目錄 `PRODUCT.md`；檔案在 `docs/`，用時要手動指給它。

@@ -1,6 +1,6 @@
 # DECISIONS
 
-一行一則：日期｜決定｜理由。
+一行一則：日期｜決定｜理由。只往下加；被取代的舊決定在開頭標註，不刪。
 
 - 2026-11-22｜API 用 Web 標準 `export function GET/POST(request: Request)`，不裝 `@vercel/node`｜它只提供型別，卻帶進有漏洞的依賴（busboy/undici/path-to-regexp）。
 - 2026-11-22｜伺服器端 import 一律寫 `.js` 副檔名（nodenext）｜Vercel Node ESM 執行期需要副檔名。
@@ -12,16 +12,16 @@
 - 2026-11-22｜音訊用 `input_audio: { data: <純 base64>, format: "wav" }`，**不加** `data:audio/wav;base64,` 前綴｜加前綴兩支模型都回 400。
 - 2026-11-22｜`response_format` json_schema strict 可用；輸出已是臺灣繁體（opencc 改字數 0），opencc 仍保留當保險｜實測 12 次全數通過 schema。
 - 2026-11-22｜`models` fallback 陣列被接受｜實測回 200。
-- 2026-11-22｜Decisions 用 `baseten/groundhog-1`，帶 `provider: { data_collection: "deny" }`｜deny 被接受且延遲不變（約 0.5 s）；每次 5 題約 US$0.00004。liquid/d1.2-ultra 帶 deny 時延遲變 2 倍。
+- 2026-11-22｜（已改為 bison-1，見下方）Decisions 用 `baseten/groundhog-1`，帶 `provider: { data_collection: "deny" }`｜deny 被接受且延遲不變（約 0.5 s）；每次 5 題約 US$0.00004。liquid/d1.2-ultra 帶 deny 時延遲變 2 倍。
 - 2026-11-22｜「其實很簡單」三支決策模型 pressure 都只有 0.32–0.39，低於門檻 0.60｜留到 Phase 2 用標註資料校準（調門檻或改 instructions）；「你們老師應該教過吧」0.59–0.99 正常。
 - 2026-11-22｜TTS 用 `google/gemini-3.8-flash-lite-tts`、聲音 `Leda`、`pcm` 包 WAV，`instructions` 用英文寫臺灣口音（`prompts.ts` 的 `TTS_STYLE`）｜OpenRouter 沒有 zh-TW 聲音；8 個樣本（Gemini Lite/Flash、Fish、Seed、ElevenLabs）由使用者試聽選定，Kore 口音偏怪；約 2.8 s。
 - 2026-11-22｜成本用 `usage.cost + usage.cost_details.upstream_inference_cost`｜目前金鑰走 BYOK，`usage.cost` 是 0，實際費用在 upstream 欄位。
-- 2026-11-22｜中文字用系統字型（PingFang TC／微軟正黑體），只自架 Space Grotesk 給數字｜不從 CDN 載字型（SPEC §16），手機不用下載數 MB 的中文字型；配色與版面照 SPEC 開頭的設計原型。
+- 2026-11-22｜（數字字型已改為粉圓，見「教室掛圖」）中文字用系統字型（PingFang TC／微軟正黑體），只自架 Space Grotesk 給數字｜不從 CDN 載字型（SPEC §16），手機不用下載數 MB 的中文字型；配色與版面照 SPEC 開頭的設計原型。
 - 2026-11-22｜VAD 用 Silero v5；模型與 worklet 由 `scripts/copy-vad-assets.mjs` 在 build 前複製到 `public/vad/`，onnxruntime 的 `.mjs/.wasm` 用 Vite `?url` 打包｜Vite 開發模式不准 import `public/` 的 JS，pre-bundle 後相對路徑也會壞。
 - 2026-11-22｜強制切段：超過 4 s 後在下一個安靜音框切，最晚 6 s 硬切；`redemptionMs` 700、`minSpeechMs` 300、`preSpeechPadMs` 400｜SPEC §5.1。
 - 2026-11-22｜音量閘門 RMS < 0.008 的段：前端不送、後端不呼叫模型；逐字稿若只是重複前文就當沒聽到；提示詞註明前文不可抄進 transcript｜實測靜音／雜訊會讓 Gemini 把「前面說過的話」或提示詞範例（其實很簡單、你應該知道吧）當成逐字稿，憑空多出壓力句。
 - 2026-11-22｜沒聽到內容的段不顯示；只有連線失敗才顯示「這句沒聽清楚」｜強制切段後的尾巴常是靜音，顯示出來只會讓字幕變亂。
-- 2026-11-22｜Phase 1 報告先全用前端計算（件數、□、分組）；最清楚的一句、為什麼會縮回去、TTS 留到 Phase 3 的 `/api/report`｜Phase 1 驗收只要求簡易報告。
+- 2026-11-22｜（Phase 3 已補上 `/api/report`）Phase 1 報告先全用前端計算（件數、□、分組）；最清楚的一句、為什麼會縮回去、TTS 留到 Phase 3 的 `/api/report`｜Phase 1 驗收只要求簡易報告。
 - 2026-11-22｜介面改版為「教室掛圖」風格（`DESIGN.md`）：鈷藍掛圖色帶＋粉圓字型（自架 `@fontsource/huninn`，OFL），橘／紫只留給三種標記；手機與筆電各自排版｜使用者要求整體重新設計並分開設計手機與 PC 版面；字型不走 CDN（SPEC §16），Space Grotesk 移除。
 - 2026-11-22｜替代說法改用自訂定位的小字標在詞的上方（`Annotated`），不用原生 `<ruby>`｜`<ruby>` 在注解比詞寬時會把詞本身撐開，標記底色和底線跟著變形。
 - 2026-11-22｜字型分塊不內嵌成 data URI（`vite.config.ts` 的 `assetsInlineLimit`）｜內嵌後 CSS 從 48 KB 漲到 98 KB（gzip），拖慢手機首屏。
@@ -50,3 +50,5 @@
 - 2026-11-22｜詞卡圖片用 `html-to-image@1.11.13`（固定版本、無相依套件，按下才載入）｜SPEC §3.1 指定；`npm audit` 0 個漏洞。
 - 2026-11-22｜「最清楚的一句」只在沒有任何標記的句子裡選（全部都有標記才全部一起選）；praise 不得稱讚或引用被標出的詞句｜正式站實測報告曾稱讚「其實很簡單」這句「幫孩子建立信心」，和標記互相矛盾。
 - 2026-11-22｜支援範圍定為 Chrome 與 Edge（桌機與 Android）；Safari／iOS 不列入驗收，既有的 iOS 播放解鎖保留不刪｜使用者只有 Windows 與 Android 裝置，無法實機驗證 Safari；保留解鎖程式不影響其他瀏覽器。
+- 2026-11-22｜重新比較 10 個決策模型後維持 `baseten/bison-1`｜同一份 100 筆標註、mix 題目：bison-1 聽不懂 F1 0.93、不敢問 F1 1.00、兩次結果相同；較便宜的 microsoft-decision-1.1（約 1/3 價）F1 0.85／0.93，liquid d1.2、pplx v1.2 等兩次結果會變；heygen-decision-1-turbo AUC 略高但 F1 較低且貴 2.5 倍；gemini-decision-1 被帳號隱私設定擋下。每次練習只省約 NT$0.04，換模型還要重調門檻，不划算。
+- 2026-11-22｜`PRODUCT.md` 搬到 `docs/`，`DESIGN.md` 留在根目錄｜使用者要求；設計工具（impeccable）只讀根目錄的 `PRODUCT.md`，之後做介面設計時要手動把 `docs/PRODUCT.md` 給它。

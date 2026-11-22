@@ -3,6 +3,7 @@
 > **使用方式**：把整份文件放在新專案根目錄（存成 `CLAUDE.md` 或 `docs/SPEC.md`），開工時對 AI 程式助理說：「請完整讀過 SPEC，從 Phase 0 開始做，每個 Phase 結束時回報驗收結果再繼續。」
 > 更新：2026-11-22｜依據：專案內「方案總整理」「設計迭代紀錄」＋ OpenRouter 官方文件查證
 > 畫面原型（Design 畫布，僅供人工對照）：https://claude.ai/artifact/UUD6xw1XMC2rwTQjHDuYLi
+> **實作現況**：本文是開工時的規格，實作後改過的地方（模型、瀏覽器支援範圍改為 Chrome／Edge、TTS 格式、字型等）以 `docs/DECISIONS.md` 為準；現況與待辦見 `tasks/todo.md`。
 
 ---
 

@@ -5,7 +5,7 @@
 先猜「對方能聽懂幾成」，再對著麥克風講約 30 秒（例如：跟國小三年級的孩子解釋什麼是三好四給）。AI 站在**聽的人**那一邊，標出「他可能聽不懂的詞」和「可能讓他不敢問、或覺得被唸的話」，讓你看見對方實際聽到的是什麼；再換個說法講第二次，看見自己的進步。
 
 - 正式網址：https://tingdedongma.vercel.app （免登入，手機與筆電都能用；請用 Chrome 或 Edge）
-- 規格：`docs/SPEC.md`｜決策紀錄：`docs/DECISIONS.md`｜視覺：`DESIGN.md`
+- 規格：`docs/SPEC.md`｜產品定位：`docs/PRODUCT.md`｜決策紀錄：`docs/DECISIONS.md`｜視覺：`DESIGN.md`｜交接：`tasks/todo.md`
 
 ## 功能
 
@@ -34,7 +34,7 @@ flowchart LR
   TH --> Q
   REP[/api/report/] --> DEC2[決策模型：最清楚的一句]
   REP --> GEN[Gemini 3.5 Flash Lite：先肯定、再提醒]
-  TTS[/api/tts/] --> VOICE[Gemini TTS：對方聽到的]
+  TTS[/api/tts/] --> VOICE[Gemini 3.8 Flash Lite TTS：對方聽到的]
 ```
 
 全部 AI 都經 OpenRouter；不自架模型、不在瀏覽器跑 AI 推論。VAD 只負責切段，不是 AI 功能。
@@ -46,15 +46,17 @@ flowchart LR
 - 生成模型「寬鬆提案」追求不漏，決策模型「嚴格裁判」追求不錯：標錯一個明顯的詞，比漏標一個詞更傷人。
 - 決策模型只收輸入費、約 0.5 秒，每一段都能即時裁判。
 
-## 決策模型比較（`eval/results/decisions.md`）
+## 決策模型比較（`eval/results/decisions.md`、`eval/results/decisions-recheck.md`）
 
-100 筆標註、3 支模型 × 4 種問法，每組跑兩次：
+第一輪：100 筆標註、3 支模型 × 4 種問法，每組跑兩次：
 
 | 模型（問法 mix） | 聽不懂 AUC | 不敢問 AUC | 兩次最大差 | p50 延遲 |
 |---|---|---|---|---|
 | baseten/bison-1（採用） | 0.96 | 1.00 | 0.000 | 508 ms |
 | baseten/groundhog-1（備援） | 0.95 | 0.97 | 0.000 | 500 ms |
 | liquid/d1.2-ultra | 0.92 | 1.00 | 0.068 | 512 ms |
+
+複查：同一份標註再比 10 支決策模型（另有 gemini-decision-1 被帳號隱私設定擋下）（microsoft-decision-1.1、heygen-decision-1-turbo、mammoth-1、liquid/d1.2、pplx-decider-v1.2、jev-1.14 等），沒有一支比它準，維持 bison-1。其他模型「聽不懂」F1 都較低（bison-1 0.93，其他 0.71–0.85），多數同一請求兩次結果會變。
 
 標籤由開發用 AI 助理依聽眾描述擬定，未經多人標註；數字用來比較模型與定門檻。
 
@@ -74,7 +76,7 @@ flowchart LR
 ## 使用的 AI 工具
 
 - 開發：AI 程式助理。
-- 執行時：Gemini 3.1 Flash Lite（聽寫與提案）、OpenRouter 決策模型 bison-1／groundhog-1（裁判）、Gemini 3.5 Flash Lite（報告文字）、Gemini TTS（播放）、Silero VAD（切段，非生成式）。
+- 執行時：Gemini 3.1 Flash Lite（聽寫、提案、追問）、OpenRouter 決策模型 bison-1／groundhog-1（裁判、最清楚的一句、模式二要素）、Gemini 3.5 Flash Lite（報告文字）、Gemini 3.8 Flash Lite TTS＋Leda 聲音（播放）、Silero VAD（切段，非生成式）。目前設定可在 `/api/health` 查到。
 
 ## 本機開發
 
@@ -85,4 +87,4 @@ npm run build && npm run lint
 ```
 
 環境變數見 `.env.example`；金鑰只放 Vercel 環境變數與本機 `.env.local`（不入庫）。
-評估腳本：`scripts/eval-decisions.ts`（決策模型比較）、`scripts/try-rewrite.ts`（前後對照）。
+評估腳本：`scripts/eval-decisions.ts`（決策模型比較，會覆寫 `eval/results/decisions.md`）、`scripts/try-rewrite.ts`（前後對照）。
