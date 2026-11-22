@@ -4,7 +4,7 @@
 
 先猜「對方能聽懂幾成」，再對著麥克風講約 30 秒（例如：跟國小三年級的孩子解釋什麼是三好四給）。AI 站在**聽的人**那一邊，標出「他可能聽不懂的詞」和「可能讓他不敢問、或覺得被唸的話」，讓你看見對方實際聽到的是什麼；再換個說法講第二次，看見自己的進步。
 
-- 正式網址：https://tingdedongma.vercel.app （免登入，手機與筆電都能用）
+- 正式網址：https://tingdedongma.vercel.app （免登入，手機與筆電都能用；請用 Chrome 或 Edge）
 - 規格：`docs/SPEC.md`｜決策紀錄：`docs/DECISIONS.md`｜視覺：`DESIGN.md`
 
 ## 功能

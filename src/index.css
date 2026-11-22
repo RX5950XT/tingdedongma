@@ -51,6 +51,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
+  text-wrap: pretty; /* avoid one lone character on the last line */
 }
 
 ::selection {

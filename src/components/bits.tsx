@@ -14,6 +14,15 @@ export function BrandMark({ size = 36 }: { size?: number }) {
   );
 }
 
+/** Breaks after 「：」 and 「、」 first, so 「什麼是三好四給？」 or 「給人方便」 stays together when it fits. */
+export function Title({ text }: { text: string }) {
+  return text.split(/(?<=[：、])/).map((p, i) => (
+    <span key={i} className="inline-block">
+      {p}
+    </span>
+  ));
+}
+
 export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
   return (
     <span className="flex items-center gap-2.5">

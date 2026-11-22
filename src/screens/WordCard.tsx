@@ -79,7 +79,7 @@ export function WordCard({ card, demo, onBack, onPick }: Props) {
       a.href = url;
       a.download = `白話詞卡-${card.date.replaceAll('/', '')}.png`;
       a.click();
-      setNote('圖片已存好。手機上如果沒有下載，請長按卡片截圖。');
+      setNote('圖片已存好，在「下載」資料夾可以找到。');
     } catch {
       setNote('這次沒辦法做成圖片，可以先用「複製文字」。');
     }

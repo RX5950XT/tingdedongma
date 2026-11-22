@@ -2,7 +2,7 @@
 // Phone: content scrolls, the guess + start sit in a sticky bottom band. Laptop: content left, a sticky start panel right.
 import { useEffect, useState } from 'react';
 import { healthy } from '../api/client';
-import { BackIcon, Legend, MicIcon, OpenerHints } from '../components/bits';
+import { BackIcon, Legend, MicIcon, OpenerHints, Title } from '../components/bits';
 import { Picture } from '../components/Picture';
 import { EXPERTS, type ExpertId } from '../data/experts';
 import { AUDIENCES, TOPICS, type Scenario } from '../content/topics';
@@ -144,7 +144,9 @@ export function Prompt({ scenario, starting, micError, onBack, onStart, onExpert
           <section className="overflow-hidden rounded-[22px] border-[3px] border-chart bg-paper">
             <p className="m-0 bg-chart px-5 py-2 font-round text-[15px] text-white">說給{audienceNote}聽・約 30 秒</p>
             <div className="flex flex-col gap-3 px-5 pt-4 pb-5 lg:px-7 lg:pt-6 lg:pb-7">
-              <h1 className="m-0 font-round text-[26px] leading-[1.4] font-normal lg:text-[36px]">{preset ? preset.title : scenario.title}</h1>
+              <h1 className="m-0 font-round text-[26px] leading-[1.4] font-normal lg:text-[36px]">
+                <Title text={preset ? preset.title : scenario.title} />
+              </h1>
               {preset?.note && <p className="m-0 text-[15px] leading-[1.75] text-ink-2">{preset.note}</p>}
               {!preset && <p className="m-0 text-[15px] leading-[1.75] text-ink-2">自由模式：題目是你自己出的，聽眾是{aud.who}。</p>}
               {picture && (
@@ -158,7 +160,7 @@ export function Prompt({ scenario, starting, micError, onBack, onStart, onExpert
                   <span className="text-xs font-bold text-chart-ink">小抄（忘了可以看，不是考試）</span>
                   {preset.cheatSheet.map((c) => (
                     <span key={c} className="text-[15px] leading-[1.75]">
-                      {c}
+                      <Title text={c} />
                     </span>
                   ))}
                 </div>

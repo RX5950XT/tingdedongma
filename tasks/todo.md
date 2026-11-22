@@ -15,8 +15,7 @@
 - 監測：`.github/workflows/health.yml` 每小時 deep 檢查，失敗 GitHub 寄信。
 
 ## 待辦
-- [ ] 使用者用 iPhone Safari 實測完整流程（含 TTS 播放、存詞卡圖片）
-- [ ] OpenRouter 金鑰設消費上限（需使用者在 OpenRouter 後台操作；目前是舊金鑰、無上限）
+- [ ] 使用者用 Android Chrome 實測完整流程（含 TTS 播放、存詞卡圖片）。支援範圍只到 Chrome／Edge，不測 Safari
 - [ ] 標註資料若要在說明書引用數字：找 2–3 人複核 `eval/labeled.jsonl`
 - [ ] 前後測 8–10 人：`eval/pretest-form.md`
 - [ ] 11/30 前記錄正式部署 ID、演練一次 Instant Rollback；12/01–12/23 不推新版

@@ -1,7 +1,7 @@
 // Home (SPEC §4.1): auto-playing example (hard-coded, no API), preset scenarios, free mode.
 // Phone: one column, example first. Laptop: promise + large example on the left, choices on the right.
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowIcon, Legend, Wordmark } from '../components/bits';
+import { ArrowIcon, Legend, Title, Wordmark } from '../components/bits';
 import { Annotated } from '../components/Annotated';
 import { ListenerFace } from '../components/ListenerFace';
 import { AUDIENCES, cleanTitle, FREE_AUDIENCES, FREE_TITLE_MAX, presetScenario, TOPICS, type AudienceId, type Scenario, type TopicId } from '../content/topics';
@@ -34,15 +34,18 @@ function Example() {
   return (
     <section aria-label="範例：它會這樣幫你" className="overflow-hidden rounded-[22px] border-[3px] border-chart bg-paper">
       <div className="flex items-center justify-between gap-3 bg-chart py-1.5 pr-1.5 pl-4 text-white">
-        <span className="font-round text-[15px] tracking-wide">範例：它會這樣幫你</span>
+        <span className="font-round text-[15px] tracking-wide whitespace-nowrap">範例：它會這樣幫你</span>
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-pressed={paused}
-          className="flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-[13px] text-white/90 hover:bg-white/10"
+          className="flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-[13px] whitespace-nowrap text-white/90 hover:bg-white/10"
         >
           <span className={`size-2 rounded-full ${paused ? 'bg-white/40' : 'bg-white'}`} />
-          {paused ? '已暫停，按一下播放' : '播放中，按一下暫停'}
+          <span>
+            <span className="hidden min-[400px]:inline">{paused ? '已暫停，' : '播放中，'}</span>
+            {paused ? '按一下播放' : '按一下暫停'}
+          </span>
         </button>
       </div>
       <div className="flex items-end gap-4 px-5 pt-3 pb-4 lg:px-7 lg:pt-5 lg:pb-6">
@@ -108,7 +111,9 @@ function Featured({ onPick }: { onPick: (s: Scenario) => void }) {
                 <span className={`text-[13px] font-bold ${lead ? 'text-chart-mist' : 'text-chart-ink'}`}>
                   說給{AUDIENCES[t.audience].label}聽{lead && '・推薦先玩這題'}
                 </span>
-                <span className={`${lead ? 'text-[19px]' : 'text-[17px]'} leading-snug font-black`}>{t.title}</span>
+                <span className={`${lead ? 'text-[19px]' : 'text-[17px]'} leading-snug font-black`}>
+                  <Title text={t.title} />
+                </span>
                 <span className={`text-[13px] leading-relaxed ${lead ? 'text-white/85' : 'text-muted'}`}>{f.desc}</span>
               </span>
               <span className={`mt-2.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${lead ? 'text-white' : 'text-chart'}`}>
@@ -217,7 +222,9 @@ export function Home({ onPick, onDemo }: { onPick: (s: Scenario) => void; onDemo
                     className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[14px] border-2 border-line bg-paper px-3.5 py-2 text-left hover:border-chart-mist"
                   >
                     <span className="shrink-0 rounded-full bg-chart-soft px-2.5 py-0.5 text-xs font-bold text-chart-ink">{AUDIENCES[TOPICS[id].audience].label}</span>
-                    <span className="text-[15px] font-bold">{TOPICS[id].title}</span>
+                    <span className="text-[15px] font-bold">
+                      <Title text={TOPICS[id].title} />
+                    </span>
                   </button>
                 </li>
               ))}
@@ -226,10 +233,10 @@ export function Home({ onPick, onDemo }: { onPick: (s: Scenario) => void; onDemo
         </section>
       </main>
 
-      <footer className="mx-auto mt-auto flex w-full max-w-6xl flex-col gap-1 px-5 pt-4 pb-8 text-[13px] leading-relaxed text-muted lg:flex-row lg:justify-between lg:px-10">
+      <footer className="mx-auto mt-auto flex w-full max-w-6xl flex-col gap-1 px-5 pt-4 pb-8 text-[13px] leading-relaxed text-muted lg:flex-row lg:items-center lg:justify-between lg:px-10">
         <span>
           {COPY.tips}
-          <button type="button" onClick={onDemo} className="ml-2 cursor-pointer font-bold text-chart-ink underline decoration-chart-mist decoration-2 underline-offset-4 hover:decoration-chart">
+          <button type="button" onClick={onDemo} className="ml-1 inline-block cursor-pointer px-1 py-2.5 font-bold text-chart-ink underline decoration-chart-mist decoration-2 underline-offset-4 hover:decoration-chart">
             沒有麥克風？先看示範
           </button>
         </span>
