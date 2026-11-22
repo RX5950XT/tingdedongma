@@ -3,10 +3,11 @@ import { z } from 'zod';
 import { AUDIENCES, cleanTitle, FREE_TITLE_MAX, TOPICS, type AudienceId, type TopicId } from '../../src/content/topics.js';
 import type { ListenerMood, Mark, SegmentResult } from '../../src/shared/api.js';
 import { config } from './config.js';
+import { lexiconHits } from './lexicon.js';
 import { log } from './log.js';
 import { toTaiwan } from './opencc.js';
-import { chat, decisions, noulOf, type DecisionsResult } from './openrouter.js';
-import { decisionQuestions, decisionState, SEGMENT_SYSTEM, segmentUserText } from './prompts.js';
+import { chat, decisions, noulOf, UpstreamError, type DecisionsResult } from './openrouter.js';
+import { decisionQuestionsMix as Q, decisionState, SEGMENT_SYSTEM, segmentUserText } from './prompts.js';
 import { parseJson, SEGMENT_JSON_SCHEMA, SegmentOutput } from './schemas.js';
 import { THRESHOLDS } from './thresholds.js';
 
@@ -72,7 +73,7 @@ interface Candidate {
   alternatives: string[];
 }
 
-async function listen(body: SegmentBody): Promise<{ transcript: string; candidates: Candidate[]; ms: number }> {
+export async function listen(body: SegmentBody): Promise<{ transcript: string; candidates: Candidate[]; ms: number }> {
   const m = config.models();
   const r = await chat(
     {
@@ -98,7 +99,8 @@ async function listen(body: SegmentBody): Promise<{ transcript: string; candidat
   const out = SegmentOutput.parse(parseJson(r.content));
   const said = toTaiwan(out.transcript.trim());
   const transcript = echoesContext(said, body.context) ? '' : said;
-  return { transcript, candidates: transcript ? locate(transcript, out.candidates) : [], ms: r.ms };
+  const candidates = transcript ? withLexicon(locate(transcript, out.candidates), lexiconHits(transcript, body.topic)) : [];
+  return { transcript, candidates, ms: r.ms };
 }
 
 /** Keep only candidates that are exact substrings of the transcript; dedupe by text; sort by position. */
@@ -115,25 +117,31 @@ export function locate(transcript: string, raw: SegmentOutput['candidates']): Ca
   return found.sort((a, b) => a.start - b.start);
 }
 
+/** Add lexicon hits the generator missed. A generator candidate overlapping a hit wins (its alternatives fit the context). */
+export function withLexicon(cands: Candidate[], hits: Candidate[]): Candidate[] {
+  const extra = hits.filter((h) => !cands.some((c) => h.start < c.start + c.text.length && c.start < h.start + h.text.length));
+  return [...cands, ...extra].sort((a, b) => a.start - b.start).slice(0, 10);
+}
+
 async function judge(body: SegmentBody, transcript: string, cands: Candidate[]): Promise<DecisionsResult> {
   const questions: Record<string, unknown> = {};
   cands.forEach((c, i) => {
     if (c.type === 'term') {
-      questions[`t${i}_understand`] = decisionQuestions.understand(c.text);
-      questions[`t${i}_adultjargon`] = decisionQuestions.adultJargon(c.text);
+      questions[`t${i}_understand`] = Q.understand(c.text);
+      questions[`t${i}_adultjargon`] = Q.adultJargon(c.text);
     } else {
-      questions[`p${i}_pressure`] = decisionQuestions.pressure(c.text);
+      questions[`p${i}_pressure`] = Q.pressure(c.text);
     }
   });
-  const r = await decisions(
-    {
-      model: config.models().decider,
-      state: decisionState(body.audience, titleOf(body), transcript),
-      questions,
-      provider: { data_collection: 'deny' },
-    },
-    4_000,
-  );
+  const m = config.models();
+  const ask = (model: string, timeoutMs: number) =>
+    decisions({ model, state: decisionState(body.audience, titleOf(body), transcript), questions, provider: { data_collection: 'deny' } }, timeoutMs);
+  // The primary judge rate-limits bursts (429); fall back to the second-best deterministic judge (Phase 2 eval)
+  // instead of the degraded path, which would mark every candidate.
+  const r = await ask(m.decider, 3_500).catch((e: unknown) => {
+    log({ route: 'segment', step: 'decisions', seq: body.seq, model: m.decider as `${string}/${string}`, status: e instanceof UpstreamError ? e.status : 504 });
+    return ask(m.deciderFallback, 3_000);
+  });
   log({ route: 'segment', step: 'decisions', seq: body.seq, model: r.model as `${string}/${string}`, ms: r.ms, cost: r.cost });
   return r;
 }

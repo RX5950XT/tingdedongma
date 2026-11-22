@@ -7,7 +7,7 @@ import { ListenerFace, type FaceMood } from '../components/ListenerFace';
 import { MarkedText } from '../components/MarkedText';
 import { AUDIENCES, TOPICS, type Scenario } from '../content/topics';
 import { COPY, reactionFor } from '../copy';
-import { MARK_CLASS } from '../lib/marks';
+import { MARK_CLASS, uniqueMarks } from '../lib/marks';
 import type { Row } from '../audio/segmentQueue';
 import type { Mark } from '../shared/api';
 import type { Practice, PracticeState } from '../state/practice';
@@ -110,8 +110,8 @@ export function Live({ practice, scenario, finishing, onFinish }: Props) {
   const mood: FaceMood = lastRow?.status === 'pending' ? 'thinking' : (latest?.mood ?? 'neutral');
   const focus = picked ?? latest?.marks.at(-1) ?? marks.at(-1) ?? null;
   const counts = {
-    words: new Set(marks.filter((m) => m.kind !== 'pressure').map((m) => m.text)).size,
-    soft: new Set(marks.filter((m) => m.kind === 'pressure').map((m) => m.text)).size,
+    words: uniqueMarks(marks.filter((m) => m.kind !== 'pressure')).length,
+    soft: uniqueMarks(marks.filter((m) => m.kind === 'pressure')).length,
   };
   const pct = Math.min(100, (talked / SUGGEST_MS) * 100);
   const reaction = mood === 'thinking' ? COPY.judging : reactionFor(latest?.mood ?? 'neutral', scenario.topic, done.length);

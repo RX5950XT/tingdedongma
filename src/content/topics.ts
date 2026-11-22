@@ -16,7 +16,7 @@ export const AUDIENCES: Record<AudienceId, { label: string; who: string; descrip
   child6: { label: '6 歲的孩子', who: '幼兒園大班的孩子（6 歲）', description: '6 歲的幼兒園大班孩子，認得的字很少' },
   foreign_student: { label: '外籍同學', who: '剛來臺灣半年的外籍同學', description: '剛來臺灣半年的外籍同學，日常中文還可以，但不懂成語和專業用語' },
   parent: { label: '爸媽', who: '70 歲左右的爸媽', description: '70 歲左右的爸媽，會用 LINE，但不熟網路和詐騙手法' },
-  family: { label: '家人', who: '不熟科技的家人', description: '不熟科技的家人' },
+  family: { label: '家人', who: '不熟科技的家人', description: '不熟科技的家人：會用手機打電話、傳訊息、看影片，但沒學過電腦，不懂科技和網路用語' },
   teen: { label: '國中生', who: '國中二年級的學生', description: '國中二年級的學生' },
   student: { label: '大學生', who: '大學一年級的學生', description: '大學一年級的學生，剛交出第一份報告' },
   blind_friend: { label: '看不見的朋友', who: '一位看不見的朋友', description: '一位看不見的朋友' },

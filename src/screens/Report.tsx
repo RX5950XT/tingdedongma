@@ -7,7 +7,7 @@ import { HeardText } from '../components/HeardText';
 import { AUDIENCES, TOPICS, type Scenario } from '../content/topics';
 import { COPY } from '../copy';
 import { heardOf } from '../lib/heard';
-import { MARK_CLASS } from '../lib/marks';
+import { MARK_CLASS, uniqueMarks } from '../lib/marks';
 import type { Mark, SegmentResult } from '../shared/api';
 
 interface Props {
@@ -16,11 +16,6 @@ interface Props {
   results: SegmentResult[];
   onRetry: () => void;
   onHome: () => void;
-}
-
-function uniqueByText(marks: Mark[]): Mark[] {
-  const seen = new Set<string>();
-  return marks.filter((m) => !seen.has(m.text) && seen.add(m.text));
 }
 
 function WordRow({ m, off, onToggle }: { m: Mark; off: boolean; onToggle: () => void }) {
@@ -65,8 +60,8 @@ export function Report({ scenario, prediction, results, onRetry, onHome }: Props
   const [off, setOff] = useState<Record<string, boolean>>({});
   const spoken = results.filter((r) => r.transcript);
   const all = spoken.flatMap((r) => r.marks);
-  const words = uniqueByText(all.filter((m) => m.kind !== 'pressure'));
-  const soft = uniqueByText(all.filter((m) => m.kind === 'pressure'));
+  const words = uniqueMarks(all.filter((m) => m.kind !== 'pressure'));
+  const soft = uniqueMarks(all.filter((m) => m.kind === 'pressure'));
   const wordCount = words.filter((m) => !off[m.text]).length;
   const heard = spoken.map((r) => ({ ...heardOf(r.transcript, r.marks.filter((m) => !off[m.text])), seq: r.seq })).filter((h) => h.heard !== h.original);
   const allClear = wordCount + soft.length <= 1;

@@ -1,0 +1,100 @@
+{"audience": "child", "topic": "sanhao", "sentence": "三好四給其實很簡單，就是身口意的實踐。", "candidate": "身口意", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "三好四給其實很簡單，就是身口意的實踐。", "candidate": "實踐", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "三好四給其實很簡單，就是身口意的實踐。", "candidate": "其實很簡單", "type": "phrase", "label_pressure": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "這個你們老師應該教過吧？", "candidate": "你們老師應該教過吧", "type": "phrase", "label_pressure": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "三好就是做好事、說好話、存好心。", "candidate": "存好心", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "三好就是做好事、說好話、存好心。", "candidate": "做好事", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "比如看到同學跌倒，你去扶他起來，這就是做好事。", "candidate": "扶他起來", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "比如看到同學跌倒，你去扶他起來，這就是做好事。", "candidate": "你去扶他起來", "type": "phrase", "label_pressure": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "四給就是給人信心、給人歡喜、給人希望、給人方便。", "candidate": "給人信心", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "四給就是給人信心、給人歡喜、給人希望、給人方便。", "candidate": "給人方便", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "透過利他的精神，落實在日常生活的每個層面。", "candidate": "利他", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "透過利他的精神，落實在日常生活的每個層面。", "candidate": "精神", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "透過利他的精神，落實在日常生活的每個層面。", "candidate": "落實", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "透過利他的精神，落實在日常生活的每個層面。", "candidate": "層面", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "說好話就是不要罵人，要說讓別人開心的話。", "candidate": "罵人", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "說好話就是不要罵人，要說讓別人開心的話。", "candidate": "開心", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "聽不懂隨時問我喔，問問題很棒。", "candidate": "聽不懂隨時問我", "type": "phrase", "label_pressure": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "聽不懂隨時問我喔，問問題很棒。", "candidate": "問問題很棒", "type": "phrase", "label_pressure": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "這很基本，你應該知道吧。", "candidate": "這很基本", "type": "phrase", "label_pressure": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "這很基本，你應該知道吧。", "candidate": "你應該知道吧", "type": "phrase", "label_pressure": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "這是一種正向的價值觀。", "candidate": "正向", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "這是一種正向的價值觀。", "candidate": "價值觀", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "跟你講你也不懂啦，長大就知道了。", "candidate": "跟你講你也不懂啦", "type": "phrase", "label_pressure": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "跟你講你也不懂啦，長大就知道了。", "candidate": "長大就知道了", "type": "phrase", "label_pressure": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "你今天有沒有幫媽媽做家事？", "candidate": "做家事", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "要培養同理心，學會換位思考。", "candidate": "同理心", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "要培養同理心，學會換位思考。", "candidate": "換位思考", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "要培養同理心，學會換位思考。", "candidate": "培養", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "這叫做以身作則，要有包容的心。", "candidate": "以身作則", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "這叫做以身作則，要有包容的心。", "candidate": "包容", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "垃圾分類可以減少碳排放。", "candidate": "垃圾分類", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "垃圾分類可以減少碳排放。", "candidate": "碳排放", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "我們要尊重每個人，他很有禮貌。", "candidate": "尊重", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "我們要尊重每個人，他很有禮貌。", "candidate": "禮貌", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "分享玩具給同學，大家都會很高興。", "candidate": "分享", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "這是一種美德，也是一種修養。", "candidate": "美德", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "這是一種美德，也是一種修養。", "candidate": "修養", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "這個 App 有開二階段驗證，驗證碼千萬不要外洩。", "candidate": "App", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "這個 App 有開二階段驗證，驗證碼千萬不要外洩。", "candidate": "二階段驗證", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "parent", "topic": "scam", "sentence": "這個 App 有開二階段驗證，驗證碼千萬不要外洩。", "candidate": "驗證碼", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "這個 App 有開二階段驗證，驗證碼千萬不要外洩。", "candidate": "外洩", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "詐騙集團的話術就是要騙你的個資。", "candidate": "詐騙集團", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "詐騙集團的話術就是要騙你的個資。", "candidate": "話術", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "詐騙集團的話術就是要騙你的個資。", "candidate": "個資", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "這種基本常識應該都知道吧。", "candidate": "這種基本常識應該都知道吧", "type": "phrase", "label_pressure": 1}
+{"audience": "parent", "topic": "scam", "sentence": "我不是講過幾百次了嗎？", "candidate": "我不是講過幾百次了嗎", "type": "phrase", "label_pressure": 1}
+{"audience": "parent", "topic": "scam", "sentence": "這種一看就是假的啦。", "candidate": "這種一看就是假的啦", "type": "phrase", "label_pressure": 1}
+{"audience": "parent", "topic": "scam", "sentence": "我們一起打 165 問問看，好不好？", "candidate": "我們一起打 165 問問看", "type": "phrase", "label_pressure": 0}
+{"audience": "parent", "topic": "scam", "sentence": "我們一起打 165 問問看，好不好？", "candidate": "165", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "那個投資老師是假的，他想騙你的錢。", "candidate": "投資老師", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "你下載的那個 App 會偷看你的手機。", "candidate": "下載", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "不要點陌生人傳的連結，可能是釣魚網站。", "candidate": "連結", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "不要點陌生人傳的連結，可能是釣魚網站。", "candidate": "釣魚網站", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "你怎麼這麼容易被騙？", "candidate": "你怎麼這麼容易被騙", "type": "phrase", "label_pressure": 1}
+{"audience": "parent", "topic": "scam", "sentence": "我有點擔心，所以想跟你說。", "candidate": "我有點擔心", "type": "phrase", "label_pressure": 0}
+{"audience": "parent", "topic": "scam", "sentence": "如果有人要你匯款或給密碼，先打給我。", "candidate": "匯款", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "如果有人要你匯款或給密碼，先打給我。", "candidate": "密碼", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "這是演算法推給你的廣告。", "candidate": "演算法", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "parent", "topic": "scam", "sentence": "這是演算法推給你的廣告。", "candidate": "廣告", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "要開啟雙重認證，再設定一組強密碼。", "candidate": "雙重認證", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "parent", "topic": "scam", "sentence": "要開啟雙重認證，再設定一組強密碼。", "candidate": "強密碼", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "他們會用假的投資平台，讓你以為有賺錢。", "candidate": "投資平台", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "parent", "topic": "scam", "sentence": "你又亂點了對不對？", "candidate": "你又亂點了對不對", "type": "phrase", "label_pressure": 1}
+{"audience": "family", "topic": "busy_today", "sentence": "我今天在評審一場 AI 比賽。", "candidate": "AI", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "我今天在評審一場 AI 比賽。", "candidate": "評審", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "他們用大型語言模型做即時語音辨識。", "candidate": "大型語言模型", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "family", "topic": "busy_today", "sentence": "他們用大型語言模型做即時語音辨識。", "candidate": "即時語音辨識", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "family", "topic": "busy_today", "sentence": "簡單說，就是讓電腦聽得懂人講話。", "candidate": "電腦", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "簡單說，就是讓電腦聽得懂人講話。", "candidate": "簡單說", "type": "phrase", "label_pressure": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "這個系統的延遲很低，準確率也很高。", "candidate": "延遲", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "這個系統的延遲很低，準確率也很高。", "candidate": "準確率", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "這個系統的延遲很低，準確率也很高。", "candidate": "系統", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "就像手機上的語音助理，你跟它講話它會回答。", "candidate": "語音助理", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "這你應該不懂啦，太技術了。", "candidate": "這你應該不懂啦", "type": "phrase", "label_pressure": 1}
+{"audience": "family", "topic": "busy_today", "sentence": "我們要寫一份 API 串接的文件。", "candidate": "API", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "family", "topic": "busy_today", "sentence": "我們要寫一份 API 串接的文件。", "candidate": "串接", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "family", "topic": "busy_today", "sentence": "你不用懂細節，聽我說就好。", "candidate": "你不用懂細節", "type": "phrase", "label_pressure": 1}
+{"audience": "family", "topic": "busy_today", "sentence": "有不懂的地方，你可以直接打斷我。", "candidate": "你可以直接打斷我", "type": "phrase", "label_pressure": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "評審要看作品的創新性跟社會價值。", "candidate": "創新性", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "評審要看作品的創新性跟社會價值。", "candidate": "社會價值", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "雲端會自動備份你的照片。", "candidate": "雲端", "type": "term", "label_not_understand": 1, "label_adult_jargon": 0}
+{"audience": "family", "topic": "busy_today", "sentence": "雲端會自動備份你的照片。", "candidate": "備份", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "teen", "topic": "my_major", "sentence": "我讀資訊工程，就是寫程式讓電腦做事。", "candidate": "資訊工程", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "teen", "topic": "my_major", "sentence": "我讀資訊工程，就是寫程式讓電腦做事。", "candidate": "寫程式", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "teen", "topic": "my_major", "sentence": "我們在學資料結構跟演算法。", "candidate": "資料結構", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "teen", "topic": "my_major", "sentence": "我們在學資料結構跟演算法。", "candidate": "演算法", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "student", "topic": "student_report", "sentence": "你這份報告的論述架構不夠嚴謹，缺乏實證支持。", "candidate": "論述架構", "type": "term", "label_not_understand": 1, "label_adult_jargon": 1}
+{"audience": "student", "topic": "student_report", "sentence": "你這份報告的論述架構不夠嚴謹，缺乏實證支持。", "candidate": "實證", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "student", "topic": "student_report", "sentence": "你這份報告的論述架構不夠嚴謹，缺乏實證支持。", "candidate": "不夠嚴謹", "type": "phrase", "label_pressure": 1}
+{"audience": "student", "topic": "student_report", "sentence": "這個我上次就講過了。", "candidate": "這個我上次就講過了", "type": "phrase", "label_pressure": 1}
+{"audience": "student", "topic": "student_report", "sentence": "你最好的地方是例子舉得很具體。", "candidate": "例子舉得很具體", "type": "phrase", "label_pressure": 0}
+{"audience": "student", "topic": "student_report", "sentence": "下次可以試試先寫大綱再動筆。", "candidate": "大綱", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}
+{"audience": "student", "topic": "student_report", "sentence": "下次可以試試先寫大綱再動筆。", "candidate": "下次可以試試", "type": "phrase", "label_pressure": 0}
+{"audience": "child", "topic": "sanhao", "sentence": "你這樣想就錯了。", "candidate": "你這樣想就錯了", "type": "phrase", "label_pressure": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "沒關係，慢慢來。", "candidate": "沒關係，慢慢來", "type": "phrase", "label_pressure": 0}
+{"audience": "parent", "topic": "scam", "sentence": "我是擔心你被騙，不是在罵你。", "candidate": "不是在罵你", "type": "phrase", "label_pressure": 0}
+{"audience": "parent", "topic": "scam", "sentence": "跟你說過不要相信網路上的人。", "candidate": "跟你說過不要相信網路上的人", "type": "phrase", "label_pressure": 1}
+{"audience": "family", "topic": "busy_today", "sentence": "這個很難解釋，算了。", "candidate": "算了", "type": "phrase", "label_pressure": 1}
+{"audience": "child", "topic": "sanhao", "sentence": "你們這個年紀應該都會吧。", "candidate": "你們這個年紀應該都會吧", "type": "phrase", "label_pressure": 1}
+{"audience": "family", "topic": "busy_today", "sentence": "它會把你講的話轉成文字。", "candidate": "轉成文字", "type": "term", "label_not_understand": 0, "label_adult_jargon": 0}

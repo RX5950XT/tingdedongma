@@ -59,6 +59,46 @@ export const decisionQuestions = {
   }),
 };
 
+/** English instructions; the state stays Chinese (SPEC §8.2 language experiment). */
+export const decisionQuestionsEn = {
+  understand: (text: string) => ({
+    type: 'noul',
+    instructions: `Would this listener understand the word "${text}" on their own, without anyone explaining it?`,
+    criteria: { true: 'Understands it on their own', false: 'Does not understand it, or can only guess' },
+  }),
+  adultJargon: (text: string) => ({
+    type: 'noul',
+    instructions: `Would an ordinary adult in Taiwan consider "${text}" a technical term or specialist jargon?`,
+    criteria: { true: 'Technical or specialist term', false: 'Everyday word' },
+  }),
+  pressure: (text: string) => ({
+    type: 'noul',
+    instructions: `Hearing the words "${text}", would this listener feel afraid to ask questions, or feel lectured, blamed, or looked down on?`,
+    criteria: { true: 'Yes', false: 'No' },
+  }),
+};
+
+/** Chinese, with the pressure question asked from the listener's side when they did not understand. */
+export const decisionQuestionsZh2 = {
+  ...decisionQuestions,
+  pressure: (text: string) => ({
+    type: 'noul',
+    instructions: `假設這位聽眾其實沒完全聽懂。講者說了「${text}」之後，他會不會因此覺得自己笨、不好意思開口問，或覺得被唸、被責備、被看輕？`,
+    criteria: { true: '會，比較不敢問或覺得被唸', false: '不會，還是敢問' },
+  }),
+};
+
+export type QuestionSet = typeof decisionQuestions;
+/** Word questions in English (better AUC), the pressure question in the listener-side Chinese wording. */
+export const decisionQuestionsMix: QuestionSet = { ...decisionQuestionsEn, pressure: decisionQuestionsZh2.pressure };
+
+export const QUESTION_SETS: Record<'zh' | 'en' | 'zh2' | 'mix', QuestionSet> = {
+  zh: decisionQuestions,
+  en: decisionQuestionsEn,
+  zh2: decisionQuestionsZh2,
+  mix: decisionQuestionsMix,
+};
+
 /** TTS style (SPEC §6.6). Picked by ear in Phase 0: English instructions + Leda sounded most like Taiwan Mandarin. */
 export const TTS_STYLE =
   'Speak Taiwanese Mandarin with a natural Taiwan accent (台灣國語), like a friendly teacher in Taipei talking to a 9-year-old. Soft, warm, slightly slow. Do not use a Beijing / mainland accent or erhua.';
