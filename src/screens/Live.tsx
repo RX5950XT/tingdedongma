@@ -157,7 +157,8 @@ export function Live({ practice, scenario, finishing, onBack, onFinish, onDemo, 
   const aud = audienceOf(scenario);
   const picture = scenario.topic === 'describe_picture';
   const now = useNow(!finishing);
-  const talked = st.speakMs + (st.speakingSince ? now - st.speakingSince : 0);
+  // `now` ticks every 250 ms, so right after speech starts it can be older than speakingSince.
+  const talked = st.speakMs + (st.speakingSince ? Math.max(0, now - st.speakingSince) : 0);
   const [picked, setPicked] = useState<Mark | null>(null);
 
   useEffect(() => {
