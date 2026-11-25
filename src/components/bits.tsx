@@ -93,30 +93,48 @@ export function Panel({ title, children, tone = 'plain' }: { title: React.ReactN
 }
 
 /** Always visible during the demo (SPEC §12.3): what this is, the sound switch, and the way out. */
-export function DemoBanner({ onExit }: { onExit: () => void }) {
+const DEMO_STEPS = ['第一次說，聽聽孩子卡在哪', '看報告：孩子聽到了什麼', '換個說法，再說一次', '前後比一比'];
+
+/**
+ * Shown above every demo screen: which step of the guided demo this is, the sound switch, the way out,
+ * and (on the report and compare screens) the next step. Live steps move on by themselves.
+ */
+export function DemoBanner({ step, next, onExit }: { step: number | null; next?: { label: string; onClick: () => void }; onExit: () => void }) {
   const sound = useSyncExternalStore(demoSound.subscribe, demoSound.get);
   return (
     <div className="bg-ink text-white">
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-2 py-1 pr-2 pl-4 lg:px-10">
-        <p role="status" className="m-0 flex-1 text-[13px] font-bold tracking-wide">
-          {COPY.demoBanner}
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-2 gap-y-1.5 py-1.5 pr-2 pl-4 lg:px-10">
+        <p role="status" className="m-0 flex min-w-0 flex-1 items-center gap-2 text-[13px] font-bold tracking-wide">
+          <span className="shrink-0 rounded-full bg-white/15 px-2 leading-6">{step ? `示範 ${step}/${DEMO_STEPS.length}` : '示範'}</span>
+          <span className="truncate">{step ? DEMO_STEPS[step - 1] : COPY.demoBanner}</span>
         </p>
         <button
           type="button"
           onClick={() => demoSound.set(!sound)}
           aria-pressed={sound}
-          className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-bold whitespace-nowrap text-white/90 hover:bg-white/10"
+          aria-label={sound ? '聲音開' : '聲音關'}
+          className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold whitespace-nowrap text-white/90 hover:bg-white/10"
         >
           <SpeakerIcon on={sound} />
-          {sound ? '聲音開' : '聲音關'}
+          <span className="hidden min-[440px]:inline">{sound ? '聲音開' : '聲音關'}</span>
         </button>
         <button
           type="button"
           onClick={onExit}
-          className="flex min-h-9 cursor-pointer items-center rounded-full bg-white px-3.5 text-[13px] font-bold whitespace-nowrap text-ink hover:bg-chart-soft"
+          className="flex min-h-9 cursor-pointer items-center rounded-full px-3 text-[13px] font-bold whitespace-nowrap text-white/90 ring-1 ring-white/40 hover:bg-white/10"
         >
           離開示範
         </button>
+        {next && (
+          <button
+            type="button"
+            onClick={next.onClick}
+            className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-bold whitespace-nowrap text-ink hover:bg-chart-soft sm:w-auto"
+          >
+            {next.label}
+            <ArrowIcon />
+          </button>
+        )}
       </div>
     </div>
   );

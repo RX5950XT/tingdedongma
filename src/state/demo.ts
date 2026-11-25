@@ -12,6 +12,7 @@ const SPEAK_MS = 2600;
 const MIN_SPEAK_MS = 800;
 const JUDGE_MS = 1300;
 const GAP_MS = 700;
+const END_MS = 1500; // after the last line, before moving on to the report by itself
 
 export class DemoPractice extends Store implements PracticeLike {
   readonly demo = true;
@@ -19,10 +20,13 @@ export class DemoPractice extends Store implements PracticeLike {
   private timers: ReturnType<typeof setTimeout>[] = [];
   private alive = true;
   private readonly lines: Utterance[];
+  private readonly onEnd: () => void;
 
-  constructor(lines: Utterance[]) {
+  /** `onEnd` runs once every line has played, so the demo walks on to the report without a tap. */
+  constructor(lines: Utterance[], onEnd: () => void) {
     super();
     this.lines = lines;
+    this.onEnd = onEnd;
     void this.play();
   }
 
@@ -45,6 +49,8 @@ export class DemoPractice extends Store implements PracticeLike {
       this.upsert(this.doneRow(i));
       await this.wait(GAP_MS);
     }
+    await this.wait(END_MS);
+    if (this.alive) this.onEnd();
   }
 
   private doneRow(i: number): Row {

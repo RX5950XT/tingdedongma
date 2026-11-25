@@ -269,6 +269,30 @@ function Others({ onPick }: { onPick: (s: Scenario) => void }) {
   );
 }
 
+/** The full guided demo (first try → report → retry → compare), right under the example it expands on. */
+function DemoEntry({ onDemo }: { onDemo: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onDemo}
+      className="group flex w-full cursor-pointer items-center gap-3.5 rounded-[18px] border-2 border-ink bg-paper px-4 py-3 text-left transition-colors hover:bg-well"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-white" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z" />
+        </svg>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[16px] font-black">看一次完整示範</span>
+        <span className="text-[13px] text-muted">有聲音、不用麥克風，約一分鐘</span>
+      </span>
+      <span className="shrink-0 text-ink transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">
+        <ArrowIcon />
+      </span>
+    </button>
+  );
+}
+
 type Tab = 'pick' | 'free';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'pick', label: '挑一題' },
@@ -329,8 +353,9 @@ export function Home({ onPick, onDemo }: { onPick: (s: Scenario) => void; onDemo
             <br />
             對方聽得懂嗎？
           </h1>
-          <p className="m-0 max-w-[34ch] text-base leading-relaxed text-ink-2 lg:text-lg">{COPY.tagline}</p>
+          <p className="m-0 text-[15px] leading-relaxed text-balance text-ink-2 lg:text-lg">{COPY.tagline}</p>
           <Example />
+          <DemoEntry onDemo={onDemo} />
           <div className="hidden lg:block">
             <Legend />
           </div>
@@ -339,15 +364,6 @@ export function Home({ onPick, onDemo }: { onPick: (s: Scenario) => void; onDemo
         <Chooser onPick={onPick} />
       </main>
 
-      <footer className="mx-auto mt-auto flex w-full max-w-6xl flex-col gap-1 px-5 pt-4 pb-8 text-[13px] leading-relaxed text-muted lg:flex-row lg:items-center lg:justify-between lg:px-10">
-        <span>
-          {COPY.tips}
-          <button type="button" onClick={onDemo} className="ml-1 inline-block cursor-pointer px-1 py-2.5 font-bold text-chart-ink underline decoration-chart-mist decoration-2 underline-offset-4 hover:decoration-chart">
-            沒有麥克風？先看示範
-          </button>
-        </span>
-        <span>{COPY.privacy}</span>
-      </footer>
     </div>
   );
 }

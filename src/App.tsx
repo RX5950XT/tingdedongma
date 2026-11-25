@@ -57,6 +57,14 @@ function parentOf(s: Screen): Screen {
   }
 }
 
+/** The demo's guided steps: first try → report → retry → compare. The word card is a side trip (null). */
+function demoStep(s: Screen): number | null {
+  if (s.name === 'live') return s.attempt.before ? 3 : 1;
+  if (s.name === 'report') return 2;
+  if (s.name === 'compare') return 4;
+  return null;
+}
+
 function isDemo(s: Screen): boolean {
   if (s.name === 'live') return s.practice.demo;
   if (s.name === 'report' || s.name === 'compare') return !!s.attempt.demo;
@@ -76,6 +84,7 @@ export default function App() {
   const describeScore = useRef<number | null>(null);
   const current = useRef(screen);
   const skipPop = useRef(false);
+  const finishRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     current.current = screen;
@@ -118,7 +127,7 @@ export default function App() {
   const start = useCallback((scenario: Scenario, prediction: number | null, attempt: Attempt = {}) => {
     if (attempt.demo) {
       const fx = DEMO[attempt.demo];
-      setScreen({ name: 'live', scenario, prediction, practice: new DemoPractice(attempt.before ? fx.second : fx.first), attempt });
+      setScreen({ name: 'live', scenario, prediction, practice: new DemoPractice(attempt.before ? fx.second : fx.first, () => finishRef.current()), attempt });
       return;
     }
     setStarting(true);
@@ -157,6 +166,10 @@ export default function App() {
     else setScreen({ name: 'report', scenario, prediction, run, attempt });
   }, [screen, finishing]);
 
+  useEffect(() => {
+    finishRef.current = () => void finish();
+  });
+
   const onScore = useCallback((n: number) => {
     describeScore.current = n;
   }, []);
@@ -174,9 +187,16 @@ export default function App() {
     if (screen.name === 'live') void screen.practice.abort();
     home();
   };
+  const step = demoStep(screen);
+  const next =
+    screen.name === 'report'
+      ? { label: '下一步：換個說法', onClick: () => start(screen.scenario, screen.prediction, { before: screen.run, demo: screen.attempt.demo }) }
+      : screen.name === 'compare'
+        ? { label: '換你自己試試', onClick: home }
+        : undefined;
   return (
     <>
-      <DemoBanner onExit={exitDemo} />
+      <DemoBanner step={step} next={next} onExit={exitDemo} />
       {view}
     </>
   );

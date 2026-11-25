@@ -10,8 +10,6 @@ export const COPY = {
   judging: '聽的人想一下……',
   unheard: '這句沒聽清楚，繼續說就好',
   praiseTitle: '你比自己以為的更會說',
-  privacy: '不錄影、不保存你的聲音和內容',
-  tips: '請用 Chrome 或 Edge 開啟、允許麥克風，在安靜的地方用平常的音量說就可以',
   micDenied: '沒辦法使用麥克風。請按網址列最左邊的小圖示，把「麥克風」改成允許，再按一次開始。',
   micFailed: '麥克風準備到一半停住了，請重新整理頁面再按一次開始。',
   nearlyDone: '差不多了，可以按完成',
