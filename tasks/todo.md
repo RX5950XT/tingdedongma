@@ -4,7 +4,10 @@
 
 ## 現況（2026-11-22）
 - Phase 0–3 完成並上線 https://tingdedongma.vercel.app 。
-- 畫面：首頁 → 出題頁 → 即時雷達 → 報告 → 再說一次 → 前後對照；詞卡；模式二（說給看不見的人聽）；示範模式。
+- 畫面：首頁（分頁「挑一題／自己出題」）→ 出題頁 → 即時雷達 → 報告 → 再說一次 → 前後對照；詞卡；模式二（說給看不見的人聽）；示範模式。
+- 返回：每頁 `TopBar`；`App.tsx` 的 `parentOf` 決定上一頁，home 之上固定留一筆 history，Android 返回手勢不會直接離開網站。
+- 自由模式：聽眾可選預設或自己寫（audience `custom`＋`audienceText`，伺服器 `whoOf` 清理後放進提示詞，門檻用保守值）。
+- 示範：預錄語音 `public/demo/*.ogg`（`scripts/make-demo-audio.ts` 產生 `src/data/demoClips.ts`；改了示範台詞要重跑）；橫幅有聲音開關與「離開示範」。
 - 模型（`/api/health` 可查）：聽寫＋追問 Gemini 3.1 Flash Lite｜裁判 bison-1（429 重試一次，再退 groundhog-1；11/22 複查 10 支後維持，`eval/results/decisions-recheck.md`）｜報告 Gemini 3.5 Flash Lite（Gemini 4 Hydrogen 在 BYOK 金鑰上 429）｜TTS Gemini 3.8 Flash Lite TTS＋Leda。
 - 程式結構：
   - `lib/server/`：segment（含 carry、模式二指示詞）、report、extras（追問／模式二／TTS）、ratelimit、safety（禁用詞）。
@@ -19,7 +22,8 @@
 - [ ] 使用者用 Android Chrome 實測完整流程（含 TTS 播放、存詞卡圖片）。支援範圍只到 Chrome／Edge，不測 Safari
 - [ ] 標註資料若要在說明書引用數字：找 2–3 人複核 `eval/labeled.jsonl`
 - [ ] 前後測 8–10 人：`eval/pretest-form.md`
-- [ ] 11/30 前記錄正式部署 ID、演練一次 Instant Rollback；12/01–12/23 不推新版
+- [ ] 說明書：草稿 `docs/作品說明書-草稿.docx`（官方範本、5 頁、內文約 3300 字，內文放在表格外（放在儲存格裡部分檢視器只顯示一頁）；黃底【待補】＝團隊名稱、其他開發用 AI 工具、前後測結果），送件交 PDF（≤10 頁、≤10MB）
+- [ ] 12/01–12/23 不推新版（使用者決定不演練 Rollback）
 
 ## 本機開發
 - `vercel dev` 不會讀 `.env.local`：用 `set -a; . ./.env.local; set +a; vercel dev --listen 3000`。
