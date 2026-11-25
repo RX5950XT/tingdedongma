@@ -1,5 +1,4 @@
 // All model prompts (SPEC §7, §8, §9). Adjust wording after evaluation, keep the principles.
-import { AUDIENCES, type AudienceId } from '../../src/content/topics.js';
 
 export const SEGMENT_SYSTEM = `你是「聽的人的耳朵」。你會收到一小段臺灣人說的中文語音（約 2–8 秒，可能夾雜 AI、App、LINE 等英文詞），以及「聽眾是誰」「講者正在講什麼題目」「前面說過的話」。
 
@@ -24,18 +23,18 @@ export const SEGMENT_SYSTEM = `你是「聽的人的耳朵」。你會收到一�
    - 不使用任何宗教用語（佛法、菩薩、功德、業、修行等）。
    - 用臺灣用語、臺灣繁體字。`;
 
-export function segmentUserText(audience: AudienceId, title: string, context: string[]): string {
+export function segmentUserText(who: string, title: string, context: string[]): string {
   return [
-    `聽眾：${AUDIENCES[audience].description}`,
+    `聽眾：${who}`,
     `題目：${title}`,
     `前面說過的話（只供理解，不要寫進 transcript）：${context.join(' ') || '（這是第一句）'}`,
     '請只聽寫以下這段語音。',
   ].join('\n');
 }
 
-export function decisionState(audience: AudienceId, title: string, transcript: string): string {
+export function decisionState(who: string, title: string, transcript: string): string {
   return [
-    `聽眾：${AUDIENCES[audience].description}`,
+    `聽眾：${who}`,
     `情境：講者正在跟這位聽眾講「${title}」。`,
     `講者剛剛說的這句話：「${transcript}」`,
   ].join('\n');
@@ -100,9 +99,9 @@ export const QUESTION_SETS: Record<'zh' | 'en' | 'zh2' | 'mix', QuestionSet> = {
 };
 
 /** Report: which sentence is clearest (SPEC §8.4, a `choice` question). */
-export function bestState(audience: AudienceId, title: string, sentences: { key: string; text: string }[]): string {
+export function bestState(who: string, title: string, sentences: { key: string; text: string }[]): string {
   return [
-    `聽眾：${AUDIENCES[audience].description}`,
+    `聽眾：${who}`,
     `情境：講者正在跟這位聽眾講「${title}」。講者說的每一句：`,
     ...sentences.map((s) => `${s.key}：${s.text}`),
   ].join('\n');
@@ -110,8 +109,8 @@ export function bestState(audience: AudienceId, title: string, sentences: { key:
 export const BEST_INSTRUCTIONS = '對這位聽眾來說，哪一句最容易聽懂、而且最能幫助他理解題目？';
 
 /** Report writer (SPEC §9). */
-export function reportSystem(audience: AudienceId, title: string): string {
-  return `你是一位溫暖、具體的溝通教練。講者剛剛試著跟${AUDIENCES[audience].description}講「${title}」。
+export function reportSystem(who: string, title: string): string {
+  return `你是一位溫暖、具體的溝通教練。講者剛剛試著跟${who}講「${title}」。
 你會拿到他說的每一句話、他講得最清楚的一句（已選好）、以及被標出「可能卡住」的詞和「可能讓人不敢問」的話。
 
 請輸出 JSON：
@@ -158,8 +157,8 @@ export const REPORT_JSON_SCHEMA = {
 } as const;
 
 /** Silence rescue (SPEC §7.4). */
-export function followupPrompt(audience: AudienceId, title: string, recent: string[]): string {
-  return `你是${AUDIENCES[audience].description}，正在聽大人講「${title}」。大人突然停下來不知道接著說什麼。
+export function followupPrompt(who: string, title: string, recent: string[]): string {
+  return `你是${who}，正在聽大人講「${title}」。大人突然停下來不知道接著說什麼。
 根據他剛剛說的話，用這位聽眾的口吻問一個很短、好奇、友善的問題，幫他接著講下去。
 - 15 個字以內，只輸出問題本身。
 - 不要考他、不要糾正他、不要用宗教用語。

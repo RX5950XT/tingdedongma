@@ -1,10 +1,24 @@
-// Home (SPEC §4.1): auto-playing example (hard-coded, no API), preset scenarios, free mode.
+// Home (SPEC §4.1): auto-playing example (hard-coded, no API), then two tabs: preset scenarios / free mode
+// (your own topic, and a listener picked from the presets or written yourself).
 // Phone: one column, example first. Laptop: promise + large example on the left, choices on the right.
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowIcon, Legend, Title, Wordmark } from '../components/bits';
 import { Annotated } from '../components/Annotated';
 import { ListenerFace } from '../components/ListenerFace';
-import { AUDIENCES, cleanTitle, FREE_AUDIENCES, FREE_TITLE_MAX, presetScenario, TOPICS, type AudienceId, type Scenario, type TopicId } from '../content/topics';
+import {
+  AUDIENCES,
+  cleanAudience,
+  cleanTitle,
+  FREE_AUDIENCE_MAX,
+  FREE_AUDIENCES,
+  FREE_TITLE_MAX,
+  FREE_TOPIC_IDEAS,
+  presetScenario,
+  TOPICS,
+  type AudienceId,
+  type Scenario,
+  type TopicId,
+} from '../content/topics';
 import { COPY } from '../copy';
 
 type Piece = { t: string; k?: 'mark-pressure' | 'mark-jargon' | 'mark-maybe'; alt?: string };
@@ -127,53 +141,177 @@ function Featured({ onPick }: { onPick: (s: Scenario) => void }) {
   );
 }
 
+type Who = AudienceId | 'own';
+
+function Chip({ name, checked, onChange, children }: { name: string; checked: boolean; onChange: () => void; children: ReactNode }) {
+  return (
+    <label className="cursor-pointer">
+      <input type="radio" name={name} checked={checked} onChange={onChange} className="peer sr-only" />
+      <span className="flex min-h-10 items-center rounded-full border-2 border-line bg-paper px-3.5 text-sm font-bold text-ink-2 transition-colors peer-checked:border-chart peer-checked:bg-chart peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-chart">
+        {children}
+      </span>
+    </label>
+  );
+}
+
+const FIELD =
+  'min-h-12 w-full rounded-[14px] border-2 border-line bg-ground px-3.5 text-base text-ink placeholder:text-faint focus:border-chart focus:bg-paper focus:outline-none';
+
 function FreeComposer({ onPick }: { onPick: (s: Scenario) => void }) {
-  const [audience, setAudience] = useState<AudienceId>('child');
+  const [who, setWho] = useState<Who>('child');
+  const [own, setOwn] = useState('');
   const [title, setTitle] = useState('');
+  const ownRef = useRef<HTMLInputElement>(null);
   const clean = cleanTitle(title);
+  const ownClean = cleanAudience(own);
+  const ready = !!clean && (who !== 'own' || !!ownClean);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (clean) onPick({ topic: 'free', audience, title: clean });
+    if (!ready) return;
+    onPick(who === 'own' ? { topic: 'free', audience: 'custom', audienceText: ownClean, title: clean } : { topic: 'free', audience: who, title: clean });
+  };
+  const pickOwn = () => {
+    setWho('own');
+    requestAnimationFrame(() => ownRef.current?.focus());
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 rounded-[20px] border-2 border-dashed border-chart-mist bg-paper px-4 py-4 lg:px-5">
-      <h2 className="m-0 font-round text-[19px] font-normal text-ink">{COPY.freeTitle}</h2>
+    <form onSubmit={submit} className="flex flex-col gap-5 rounded-[20px] border-2 border-line bg-paper px-4 py-4 lg:px-5 lg:py-5">
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="mb-2 p-0 text-sm font-bold text-ink-2">{COPY.freeWho}</legend>
+        <legend className="mb-2 p-0 text-[15px] font-bold text-ink">{COPY.freeWho}</legend>
         <div className="flex flex-wrap gap-2">
           {FREE_AUDIENCES.map((id) => (
-            <label key={id} className="cursor-pointer">
-              <input type="radio" name="free-audience" value={id} checked={audience === id} onChange={() => setAudience(id)} className="peer sr-only" />
-              <span className="flex min-h-10 items-center rounded-full border-2 border-line bg-paper px-3.5 text-sm font-bold text-ink-2 transition-colors peer-checked:border-chart peer-checked:bg-chart peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-chart">
-                {AUDIENCES[id].label}
-              </span>
-            </label>
+            <Chip key={id} name="free-audience" checked={who === id} onChange={() => setWho(id)}>
+              {AUDIENCES[id].label}
+            </Chip>
           ))}
+          <Chip name="free-audience" checked={who === 'own'} onChange={pickOwn}>
+            ＋ {COPY.freeOwn}
+          </Chip>
         </div>
-        <span className="text-xs text-muted">{AUDIENCES[audience].who}</span>
+        {who === 'own' ? (
+          <input
+            ref={ownRef}
+            type="text"
+            value={own}
+            maxLength={FREE_AUDIENCE_MAX}
+            onChange={(e) => setOwn(e.target.value)}
+            placeholder={COPY.freeOwnHint}
+            aria-label="自己寫聽眾"
+            enterKeyHint="next"
+            className={`${FIELD} mt-1`}
+          />
+        ) : (
+          <span className="text-xs text-muted">{AUDIENCES[who].who}</span>
+        )}
       </fieldset>
-      <label className="flex flex-col gap-2">
-        <span className="text-sm font-bold text-ink-2">{COPY.freeWhat}</span>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="free-title" className="text-[15px] font-bold text-ink">
+          {COPY.freeWhat}
+        </label>
         <input
+          id="free-title"
           type="text"
           value={title}
           maxLength={FREE_TITLE_MAX}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={COPY.freeHint}
           enterKeyHint="go"
-          className="min-h-12 rounded-[14px] border-2 border-line bg-ground px-3.5 text-base text-ink placeholder:text-faint focus:border-chart focus:bg-paper focus:outline-none"
+          className={FIELD}
         />
-      </label>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs text-muted">{COPY.freeIdeas}</span>
+          {FREE_TOPIC_IDEAS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTitle(t)}
+              className="min-h-9 cursor-pointer rounded-full bg-chart-soft px-3 text-[13px] font-bold text-chart-ink hover:bg-chart-mist"
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
       <button
         type="submit"
-        disabled={!clean}
-        className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-ink text-base font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-35"
+        disabled={!ready}
+        className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-chart text-base font-bold text-white transition-[opacity,background-color] hover:bg-chart-ink disabled:cursor-not-allowed disabled:bg-ink disabled:opacity-30"
       >
         {COPY.freeGo}
         <ArrowIcon />
       </button>
     </form>
+  );
+}
+
+function Others({ onPick }: { onPick: (s: Scenario) => void }) {
+  return (
+    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+      {OTHERS.map((id) => (
+        <li key={id}>
+          <button
+            type="button"
+            onClick={() => onPick(presetScenario(id))}
+            className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[14px] border-2 border-line bg-paper px-3.5 py-2 text-left hover:border-chart-mist"
+          >
+            <span className="shrink-0 rounded-full bg-chart-soft px-2.5 py-0.5 text-xs font-bold text-chart-ink">{AUDIENCES[TOPICS[id].audience].label}</span>
+            <span className="flex-1 text-[15px] font-bold">
+              <Title text={TOPICS[id].title} />
+            </span>
+            <span className="shrink-0 text-chart" aria-hidden="true">
+              <ArrowIcon />
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+type Tab = 'pick' | 'free';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'pick', label: '挑一題' },
+  { id: 'free', label: '自己出題' },
+];
+
+/** Two ways in: a ready-made topic, or your own topic and listener. */
+function Chooser({ onPick }: { onPick: (s: Scenario) => void }) {
+  const [tab, setTab] = useState<Tab>('pick');
+  return (
+    <section aria-label="選一個情境" className="flex flex-col gap-4">
+      <div role="tablist" aria-label="怎麼開始" className="grid grid-cols-2 gap-1 rounded-[16px] bg-well p-1">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            onClick={() => setTab(t.id)}
+            className={`min-h-11 cursor-pointer rounded-[12px] text-[15px] font-bold transition-colors ${
+              tab === t.id ? 'bg-paper text-chart-ink shadow-[0_1px_4px_rgba(15,30,58,0.15)]' : 'text-muted hover:text-ink-2'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="flex flex-col gap-5">
+        {tab === 'pick' ? (
+          <>
+            <Featured onPick={onPick} />
+            <div className="flex flex-col gap-2">
+              <h2 className="m-0 text-[13px] font-bold text-muted">其他情境</h2>
+              <Others onPick={onPick} />
+            </div>
+          </>
+        ) : (
+          <FreeComposer onPick={onPick} />
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -198,39 +336,7 @@ export function Home({ onPick, onDemo }: { onPick: (s: Scenario) => void; onDemo
           </div>
         </section>
 
-        <section aria-label="選一個情境" className="flex flex-col gap-7">
-          <div className="flex flex-col gap-3">
-            <h2 className="m-0 font-round text-[19px] font-normal">現在就能用，不用準備</h2>
-            <Featured onPick={onPick} />
-          </div>
-
-          <FreeComposer onPick={onPick} />
-
-          <details className="group">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-bold text-chart-ink">
-              <span className="transition-transform group-open:rotate-90" aria-hidden="true">
-                <ArrowIcon />
-              </span>
-              其他情境
-            </summary>
-            <ul className="m-0 mt-1 flex list-none flex-col gap-2 p-0">
-              {OTHERS.map((id) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    onClick={() => onPick(presetScenario(id))}
-                    className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[14px] border-2 border-line bg-paper px-3.5 py-2 text-left hover:border-chart-mist"
-                  >
-                    <span className="shrink-0 rounded-full bg-chart-soft px-2.5 py-0.5 text-xs font-bold text-chart-ink">{AUDIENCES[TOPICS[id].audience].label}</span>
-                    <span className="text-[15px] font-bold">
-                      <Title text={TOPICS[id].title} />
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </section>
+        <Chooser onPick={onPick} />
       </main>
 
       <footer className="mx-auto mt-auto flex w-full max-w-6xl flex-col gap-1 px-5 pt-4 pb-8 text-[13px] leading-relaxed text-muted lg:flex-row lg:items-center lg:justify-between lg:px-10">

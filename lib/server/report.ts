@@ -10,7 +10,7 @@ import { chat, decisions } from './openrouter.js';
 import { BEST_INSTRUCTIONS, bestState, REPORT_JSON_SCHEMA, reportSystem, reportUser } from './prompts.js';
 import { isSafe } from './safety.js';
 import { parseJson } from './schemas.js';
-import { titleOf } from './segment.js';
+import { titleOf, whoOf } from './segment.js';
 
 const MAX_BEST_OPTIONS = 12;
 
@@ -18,6 +18,7 @@ export const ReportBody = z.object({
   topic: z.enum(Object.keys(TOPICS) as [TopicId, ...TopicId[]]),
   audience: z.enum(Object.keys(AUDIENCES) as [AudienceId, ...AudienceId[]]),
   title: z.string().max(80).optional(),
+  audienceText: z.string().max(48).optional(),
   sentences: z.array(z.string().max(400)).min(1).max(40),
   words: z.array(z.string().max(40)).max(30),
   pressure: z.array(z.object({ id: z.string().max(24), text: z.string().max(80), alternatives: z.array(z.string().max(80)).max(2) })).max(15),
@@ -51,7 +52,7 @@ export async function bestSentence(body: ReportBody): Promise<number> {
     decisions(
       {
         model,
-        state: bestState(body.audience, titleOf(body), options),
+        state: bestState(whoOf(body), titleOf(body), options),
         questions: { best: { type: 'choice', instructions: BEST_INSTRUCTIONS, criteria: Object.fromEntries(options.map((o) => [o.key, o.text])) } },
         provider: { data_collection: 'deny' },
       },
@@ -79,7 +80,7 @@ async function writeText(body: ReportBody, best: number): Promise<Omit<ReportRes
     {
       models: [m.report, m.reportFallback],
       messages: [
-        { role: 'system', content: reportSystem(body.audience, titleOf(body)) },
+        { role: 'system', content: reportSystem(whoOf(body), titleOf(body)) },
         { role: 'user', content: reportUser(body.sentences, best, body.words, body.pressure) },
       ],
       response_format: { type: 'json_schema', json_schema: { name: 'report', strict: true, schema: REPORT_JSON_SCHEMA } },

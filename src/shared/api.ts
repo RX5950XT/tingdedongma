@@ -24,6 +24,7 @@ export interface SegmentRequest {
   audioBase64: string;
   context: string[];
   title?: string;
+  audienceText?: string;
   /** Previous piece of the same utterance, as shown (force-cut). */
   carry?: string;
 }
@@ -43,6 +44,7 @@ export interface ReportRequest {
   topic: TopicId;
   audience: AudienceId;
   title?: string;
+  audienceText?: string;
   sentences: string[];
   words: string[];
   pressure: { id: string; text: string; alternatives: string[] }[];
@@ -60,6 +62,7 @@ export interface FollowupRequest {
   topic: TopicId;
   audience: AudienceId;
   title?: string;
+  audienceText?: string;
   recentTranscript: string[];
 }
 

@@ -1,6 +1,7 @@
 // Small shared pieces: brand mark, wordmark, legend, opener hints, waveform, icons.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { COPY } from '../copy';
+import { demoSound } from '../lib/demoSound';
 
 /** Logo: a cobalt chart card holding an ear drawn as a question mark; the dot is the one annotation. */
 export function BrandMark({ size = 36 }: { size?: number }) {
@@ -91,12 +92,59 @@ export function Panel({ title, children, tone = 'plain' }: { title: React.ReactN
   );
 }
 
-/** Always visible while the demo plays (SPEC §12.3). */
-export function DemoBanner() {
+/** Always visible during the demo (SPEC §12.3): what this is, the sound switch, and the way out. */
+export function DemoBanner({ onExit }: { onExit: () => void }) {
+  const sound = useSyncExternalStore(demoSound.subscribe, demoSound.get);
   return (
-    <p role="status" className="m-0 bg-ink px-4 py-1.5 text-center text-[13px] font-bold tracking-wide text-white">
-      {COPY.demoBanner}
-    </p>
+    <div className="bg-ink text-white">
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-2 py-1 pr-2 pl-4 lg:px-10">
+        <p role="status" className="m-0 flex-1 text-[13px] font-bold tracking-wide">
+          {COPY.demoBanner}
+        </p>
+        <button
+          type="button"
+          onClick={() => demoSound.set(!sound)}
+          aria-pressed={sound}
+          className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-bold whitespace-nowrap text-white/90 hover:bg-white/10"
+        >
+          <SpeakerIcon on={sound} />
+          {sound ? '聲音開' : '聲音關'}
+        </button>
+        <button
+          type="button"
+          onClick={onExit}
+          className="flex min-h-9 cursor-pointer items-center rounded-full bg-white px-3.5 text-[13px] font-bold whitespace-nowrap text-ink hover:bg-chart-soft"
+        >
+          離開示範
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SpeakerIcon({ on }: { on: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M3 7h2.5L9 4v10l-3.5-3H3z" fill="currentColor" />
+      {on ? (
+        <path d="M12 6.5a3.5 3.5 0 0 1 0 5M13.8 4.5a6 6 0 0 1 0 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      ) : (
+        <path d="M12 7l4 4M16 7l-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      )}
+    </svg>
+  );
+}
+
+/** Top row of every inner screen: the way back on the left, optional context on the right. */
+export function TopBar({ onBack, label, children }: { onBack: () => void; label: string; children?: ReactNode }) {
+  return (
+    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 pt-3 lg:px-10 lg:pt-6">
+      <button type="button" onClick={onBack} className="-ml-2 flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-[15px] font-bold text-chart-ink hover:bg-chart-soft">
+        <BackIcon />
+        {label}
+      </button>
+      {children}
+    </header>
   );
 }
 

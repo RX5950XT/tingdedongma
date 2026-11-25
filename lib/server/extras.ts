@@ -9,13 +9,14 @@ import { toTaiwan } from './opencc.js';
 import { chat, decisions, noulOf, tts } from './openrouter.js';
 import { describeQuestion, describeState, followupPrompt, TTS_STYLE } from './prompts.js';
 import { isSafe, oneLine } from './safety.js';
-import { titleOf } from './segment.js';
+import { titleOf, whoOf } from './segment.js';
 import { pcm16ToWav } from './wav.js';
 
 export const FollowupBody = z.object({
   topic: z.enum(Object.keys(TOPICS) as [TopicId, ...TopicId[]]),
   audience: z.enum(Object.keys(AUDIENCES) as [AudienceId, ...AudienceId[]]),
   title: z.string().max(80).optional(),
+  audienceText: z.string().max(48).optional(),
   recentTranscript: z.array(z.string().max(300)).max(3),
 });
 
@@ -25,7 +26,7 @@ export async function followup(body: z.infer<typeof FollowupBody>): Promise<stri
   const r = await chat(
     {
       models: [m.asr, m.asrFallback],
-      messages: [{ role: 'user', content: followupPrompt(body.audience, titleOf(body), body.recentTranscript) }],
+      messages: [{ role: 'user', content: followupPrompt(whoOf(body), titleOf(body), body.recentTranscript) }],
       temperature: 0.7,
       max_tokens: 60,
       provider: { data_collection: 'deny' },

@@ -1,14 +1,13 @@
 // Plain-words card (SPEC §4.6): copy as text, save as an image (html-to-image, loaded on demand).
 // Kept in localStorage only (≤ 10), never uploaded.
 import { useEffect, useRef, useState } from 'react';
-import { BackIcon, BrandMark, DemoBanner } from '../components/bits';
+import { BackIcon, BrandMark } from '../components/bits';
 import { presetScenario, type Scenario } from '../content/topics';
 import { COPY } from '../copy';
 import { cardText, saveCard, savedCards, type CardData } from '../lib/card';
 
 interface Props {
   card: CardData;
-  demo: boolean;
   onBack: () => void;
   onPick: (s: Scenario) => void;
 }
@@ -55,7 +54,7 @@ function Card({ card }: { card: CardData }) {
   );
 }
 
-export function WordCard({ card, demo, onBack, onPick }: Props) {
+export function WordCard({ card, onBack, onPick }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState('');
   const [older] = useState(() => savedCards().filter((c) => c.id !== card.id));
@@ -87,7 +86,6 @@ export function WordCard({ card, demo, onBack, onPick }: Props) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {demo && <DemoBanner />}
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-5 pt-3 pb-8 lg:pt-7">
         <button type="button" onClick={onBack} className="-ml-2 flex min-h-11 w-fit cursor-pointer items-center gap-1 rounded-full px-2 text-[15px] font-bold text-chart-ink hover:bg-chart-soft">
           <BackIcon />

@@ -1,7 +1,7 @@
 // /api/segment pipeline (SPEC §6.3): listen + loose proposals (Gemini) → strict judging (Decisions) → marks.
 import { z } from 'zod';
 import { DEICTIC_TIP, DEICTIC_WORDS } from '../../src/content/picture.js';
-import { AUDIENCES, cleanTitle, FREE_TITLE_MAX, TOPICS, type AudienceId, type TopicId } from '../../src/content/topics.js';
+import { audienceOf, AUDIENCES, cleanTitle, FREE_AUDIENCE_MAX, FREE_TITLE_MAX, TOPICS, type AudienceId, type TopicId } from '../../src/content/topics.js';
 import type { ListenerMood, Mark, SegmentResult } from '../../src/shared/api.js';
 import { config } from './config.js';
 import { lexiconHits } from './lexicon.js';
@@ -23,6 +23,8 @@ export const SegmentBody = z.object({
   context: z.array(z.string().max(300)).max(2),
   /** Free mode only: the user's own topic. Preset topics always use the server's title. */
   title: z.string().max(FREE_TITLE_MAX * 2).optional(),
+  /** Free mode, audience 'custom': the user's own words for the listener. */
+  audienceText: z.string().max(FREE_AUDIENCE_MAX * 2).optional(),
   /** The previous piece of the same utterance as shown on screen (force-cut, SPEC §5.1). Lets a word cut in two
    *  (「身、口、｜意」) be found across the joint; such a mark has a negative start (it begins in the carry). */
   carry: z.string().max(300).optional(),
@@ -33,6 +35,11 @@ export type SegmentBody = z.infer<typeof SegmentBody>;
 export function titleOf(body: Pick<SegmentBody, 'topic' | 'title'>): string {
   if (body.topic !== 'free') return TOPICS[body.topic].title;
   return cleanTitle(body.title ?? '') || '講者自己選的題目';
+}
+
+/** The listener the prompts see: a preset's description, or the user's own words (cleaned) for a custom one. */
+export function whoOf(body: { audience: AudienceId; audienceText?: string }): string {
+  return audienceOf(body).description;
 }
 
 /** Seconds of audio in a 16-bit PCM WAV, or null when the header is not a WAV we accept. */
@@ -96,7 +103,7 @@ export async function listen(body: SegmentBody): Promise<{ transcript: string; c
         {
           role: 'user',
           content: [
-            { type: 'text', text: segmentUserText(body.audience, titleOf(body), body.context) },
+            { type: 'text', text: segmentUserText(whoOf(body), titleOf(body), body.context) },
             { type: 'input_audio', input_audio: { data: body.audioBase64, format: 'wav' } },
           ],
         },
@@ -153,7 +160,7 @@ async function judge(body: SegmentBody, transcript: string, cands: Candidate[]):
     }
   });
   const m = config.models();
-  const state = decisionState(body.audience, titleOf(body), (body.carry ?? '') + transcript);
+  const state = decisionState(whoOf(body), titleOf(body), (body.carry ?? '') + transcript);
   const ask = (model: string, timeoutMs: number) => decisions({ model, state, questions, provider: { data_collection: 'deny' } }, timeoutMs);
   const status = (e: unknown) => (e instanceof UpstreamError ? e.status : 504);
   // The primary judge rate-limits bursts (429): one quick retry, then the second-best deterministic judge

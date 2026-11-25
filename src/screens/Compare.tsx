@@ -1,9 +1,9 @@
 // Retry comparison (SPEC §4.5): counts before → after (no score), what the listener heard both times,
 // suggestions you picked up, and the listener's closing line. All computed by program.
-import { DemoBanner, Panel } from '../components/bits';
+import { Panel, TopBar } from '../components/bits';
 import { HeardText } from '../components/HeardText';
 import { ListenerFace } from '../components/ListenerFace';
-import { AUDIENCES, TOPICS, type Scenario } from '../content/topics';
+import { audienceOf, TOPICS, type Scenario } from '../content/topics';
 import { COPY } from '../copy';
 import { buildCard, type CardData } from '../lib/card';
 import { gotMore, retryLine, wellUsed } from '../lib/compare';
@@ -15,10 +15,10 @@ interface Props {
   scenario: Scenario;
   before: Utterance[];
   after: Utterance[];
-  demo: boolean;
   onRetry: () => void;
   onCard: (card: CardData) => void;
   onHome: () => void;
+  onBack: () => void;
 }
 
 function Change({ label, from, to, tone }: { label: string; from: number; to: number; tone: 'term' | 'soft' }) {
@@ -57,8 +57,8 @@ function HeardBlock({ label, run, who }: { label: string; run: Utterance[]; who:
   );
 }
 
-export function Compare({ scenario, before, after, demo, onRetry, onCard, onHome }: Props) {
-  const who = AUDIENCES[scenario.audience].label;
+export function Compare({ scenario, before, after, onRetry, onCard, onHome, onBack }: Props) {
+  const who = audienceOf(scenario).label;
   const title = scenario.topic === 'free' ? scenario.title : TOPICS[scenario.topic].title;
   const a = countMarks(before.flatMap((u) => u.marks));
   const b = countMarks(after.flatMap((u) => u.marks));
@@ -84,9 +84,9 @@ export function Compare({ scenario, before, after, demo, onRetry, onCard, onHome
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {demo && <DemoBanner />}
+      <TopBar onBack={onBack} label="回首頁" />
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
-        <header className="flex flex-col gap-1 px-5 pt-6 lg:px-10 lg:pt-10">
+        <header className="flex flex-col gap-1 px-5 pt-2 lg:px-10 lg:pt-4">
           <span className="text-[13px] font-bold text-chart-ink">
             說給{who}聽・{title}
           </span>

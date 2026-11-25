@@ -21,4 +21,5 @@ export const THRESHOLDS: Record<AudienceId, Threshold> = {
   teen: { solid: 0.85, dashed: 0.6, pressure: 0.55, unexpectedAdultMax: 0.4 },
   student: { solid: 0.85, dashed: 0.6, pressure: 0.55, unexpectedAdultMax: 0.4 },
   blind_friend: { solid: 0.85, dashed: 0.6, pressure: 0.55, unexpectedAdultMax: 0.4 },
+  custom: { solid: 0.85, dashed: 0.6, pressure: 0.55, unexpectedAdultMax: 0.4 },
 };

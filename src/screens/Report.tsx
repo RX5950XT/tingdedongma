@@ -4,12 +4,12 @@
 import { useEffect, useState } from 'react';
 import { postReport } from '../api/client';
 import { Annotated } from '../components/Annotated';
-import { Panel } from '../components/bits';
+import { Panel, TopBar } from '../components/bits';
 import { HeardText } from '../components/HeardText';
 import { ListenButton } from '../components/ListenButton';
 import { ListenerFace } from '../components/ListenerFace';
 import type { DemoFixture } from '../data/demoFixtures';
-import { AUDIENCES, TOPICS, type AudienceId, type Scenario } from '../content/topics';
+import { audienceOf, AUDIENCES, freeFields, TOPICS, type AudienceId, type Scenario } from '../content/topics';
 import { COPY } from '../copy';
 import { buildCard, type CardData } from '../lib/card';
 import { heardOf } from '../lib/heard';
@@ -17,7 +17,6 @@ import { countMarks, MARK_CLASS, uniqueMarks } from '../lib/marks';
 import { speechText } from '../lib/speech';
 import { sentencesOf, type Utterance } from '../lib/utterances';
 import type { Mark, ReportResponse } from '../shared/api';
-import { DemoBanner } from '../components/bits';
 
 interface Props {
   scenario: Scenario;
@@ -30,6 +29,7 @@ interface Props {
   onCard: (card: CardData) => void;
   onPick: (s: Scenario) => void;
   onHome: () => void;
+  onBack: () => void;
 }
 
 const pending = new WeakMap<Utterance[], Promise<ReportResponse>>();
@@ -46,7 +46,7 @@ function useReport(scenario: Scenario, run: Utterance[], demo: DemoFixture | nul
       p = postReport({
         topic: scenario.topic,
         audience: scenario.audience,
-        ...(scenario.topic === 'free' ? { title: scenario.title } : {}),
+        ...freeFields(scenario),
         sentences: sentencesOfRun(run),
         words: uniqueMarks(marks.filter((m) => m.kind !== 'pressure')).map((m) => m.text),
         pressure: uniqueMarks(marks.filter((m) => m.kind === 'pressure')).map((m) => ({ id: m.id, text: m.text, alternatives: m.alternatives })),
@@ -128,8 +128,8 @@ function Challenge({ scenario, onPick }: { scenario: Scenario; onPick: (s: Scena
   );
 }
 
-export function Report({ scenario, prediction, run, demo, expert, onRetry, onCard, onPick, onHome }: Props) {
-  const who = AUDIENCES[scenario.audience].label;
+export function Report({ scenario, prediction, run, demo, expert, onRetry, onCard, onPick, onHome, onBack }: Props) {
+  const who = audienceOf(scenario).label;
   const title = scenario.topic === 'free' ? scenario.title : TOPICS[scenario.topic].title;
   const [off, setOff] = useState<Record<string, boolean>>({});
   const report = useReport(scenario, run, demo);
@@ -176,9 +176,9 @@ export function Report({ scenario, prediction, run, demo, expert, onRetry, onCar
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {demo && <DemoBanner />}
+      <TopBar onBack={onBack} label="回首頁" />
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
-        <header className="flex flex-col gap-1 px-5 pt-6 lg:px-10 lg:pt-10">
+        <header className="flex flex-col gap-1 px-5 pt-2 lg:px-10 lg:pt-4">
           <span className="text-[13px] font-bold text-chart-ink">
             說給{who}聽・{title}
           </span>
@@ -246,7 +246,7 @@ export function Report({ scenario, prediction, run, demo, expert, onRetry, onCar
                       </li>
                     ))}
                   </ol>
-                  {!demo && <ListenButton text={speechText(heard.map((h) => h.ttsText))} who={who} />}
+                  <ListenButton text={speechText(heard.map((h) => h.ttsText))} who={who} />
                 </div>
               )}
             </Panel>

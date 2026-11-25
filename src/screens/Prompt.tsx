@@ -2,10 +2,10 @@
 // Phone: content scrolls, the guess + start sit in a sticky bottom band. Laptop: content left, a sticky start panel right.
 import { useEffect, useState } from 'react';
 import { healthy } from '../api/client';
-import { BackIcon, Legend, MicIcon, OpenerHints, Title } from '../components/bits';
+import { Legend, MicIcon, OpenerHints, Title, TopBar } from '../components/bits';
 import { Picture } from '../components/Picture';
 import { EXPERTS, type ExpertId } from '../data/experts';
-import { AUDIENCES, TOPICS, type Scenario } from '../content/topics';
+import { audienceOf, TOPICS, type Scenario } from '../content/topics';
 import { COPY } from '../copy';
 import { loadMic } from '../state/practice';
 
@@ -96,7 +96,7 @@ function StartButton({ starting, onClick }: { starting: boolean; onClick: () => 
 export function Prompt({ scenario, starting, micError, onBack, onStart, onExpert, onDemo }: Props) {
   const preset = scenario.topic === 'free' ? null : TOPICS[scenario.topic];
   const openers = TOPICS[scenario.topic].openers;
-  const aud = AUDIENCES[scenario.audience];
+  const aud = audienceOf(scenario);
   const picture = scenario.topic === 'describe_picture';
   const audienceNote = preset && preset.audience === scenario.audience ? preset.audienceNote : aud.who;
   const [guess, setGuess] = useState(5);
@@ -131,15 +131,11 @@ export function Prompt({ scenario, starting, micError, onBack, onStart, onExpert
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col">
-      <header className="flex items-center justify-between px-5 pt-3 lg:px-10 lg:pt-7">
-        <button type="button" onClick={onBack} className="-ml-2 flex min-h-11 cursor-pointer items-center gap-1 rounded-full px-2 text-[15px] font-bold text-chart-ink hover:bg-chart-soft">
-          <BackIcon />
-          換情境
-        </button>
-        <span className="rounded-full bg-chart-soft px-3 py-1.5 text-[13px] font-bold text-chart-ink">聽眾：{aud.label}</span>
-      </header>
+      <TopBar onBack={onBack} label="換情境">
+        <span className="min-w-0 truncate rounded-full bg-chart-soft px-3 py-1.5 text-[13px] font-bold text-chart-ink">聽眾：{aud.label}</span>
+      </TopBar>
 
-      <main className="grid flex-1 gap-6 px-5 pt-4 pb-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:px-10 lg:pt-8">
+      <main className="grid flex-1 gap-6 px-5 pt-4 pb-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:px-10 lg:pt-6">
         <div className="flex flex-col gap-6">
           <section className="overflow-hidden rounded-[22px] border-[3px] border-chart bg-paper">
             <p className="m-0 bg-chart px-5 py-2 font-round text-[15px] text-white">說給{audienceNote}聽・約 30 秒</p>

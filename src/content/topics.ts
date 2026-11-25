@@ -7,7 +7,8 @@ export type AudienceId =
   | 'family'
   | 'teen'
   | 'student'
-  | 'blind_friend';
+  | 'blind_friend'
+  | 'custom';
 
 export type TopicId = 'sanhao' | 'scam' | 'busy_today' | 'my_major' | 'student_report' | 'describe_picture' | 'free';
 
@@ -20,17 +21,23 @@ export const AUDIENCES: Record<AudienceId, { label: string; who: string; descrip
   teen: { label: '國中生', who: '國中二年級的學生', description: '國中二年級的學生' },
   student: { label: '大學生', who: '大學一年級的學生', description: '大學一年級的學生，剛交出第一份報告' },
   blind_friend: { label: '看不見的朋友', who: '一位看不見的朋友', description: '一位看不見的朋友' },
+  custom: { label: '聽的人', who: '你自己寫的聽眾', description: '一位一般的臺灣成年人，沒有特別的背景知識' },
 };
 
 /** Listeners offered in free mode (SPEC §6.1 audiences minus the picture-description mode). */
 export const FREE_AUDIENCES: AudienceId[] = ['child', 'child6', 'teen', 'student', 'parent', 'family', 'foreign_student'];
 export const FREE_TITLE_MAX = 40;
+export const FREE_AUDIENCE_MAX = 24;
+/** Free-mode topic ideas (tap to fill in). */
+export const FREE_TOPIC_IDEAS = ['什麼是雲端備份', '為什麼要按時吃藥', '你的社團在做什麼', '怎麼用悠遊卡搭捷運', '為什麼不能熬夜', '我為什麼想換工作'];
 
 /** What one practice is about: a preset topic, or free mode with the user's own title and listener. */
 export interface Scenario {
   topic: TopicId;
   audience: AudienceId;
   title: string;
+  /** Free mode with audience 'custom': who the user wrote, e.g. 「隔壁剛退休的伯伯」. */
+  audienceText?: string;
 }
 
 export function presetScenario(topic: Exclude<TopicId, 'free'>): Scenario {
@@ -40,8 +47,27 @@ export function presetScenario(topic: Exclude<TopicId, 'free'>): Scenario {
 
 /** Free-mode titles are user text that reaches a prompt: one line, no control characters, capped. */
 export function cleanTitle(raw: string): string {
+  return cleanLine(raw, FREE_TITLE_MAX);
+}
+
+/** One line of user text that reaches a prompt (free-mode title / listener): no control characters, capped. */
+function cleanLine(raw: string, max: number): string {
   // oxlint-disable-next-line no-control-regex -- stripping control characters is the point
-  return raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, FREE_TITLE_MAX);
+  return raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+export const cleanAudience = (raw: string) => cleanLine(raw, FREE_AUDIENCE_MAX);
+
+/** The listener as shown and as described to the models; a custom listener uses the user's own words. */
+export function audienceOf(s: { audience: AudienceId; audienceText?: string }): { label: string; who: string; description: string } {
+  const text = s.audience === 'custom' ? cleanAudience(s.audienceText ?? '') : '';
+  return text ? { label: text, who: text, description: text } : AUDIENCES[s.audience];
+}
+
+/** Request fields only free mode sends (preset topics use the server's own title and listener). */
+export function freeFields(s: Scenario): { title?: string; audienceText?: string } {
+  if (s.topic !== 'free') return {};
+  return s.audience === 'custom' && s.audienceText ? { title: s.title, audienceText: s.audienceText } : { title: s.title };
 }
 
 export interface Topic {

@@ -3,7 +3,7 @@
 // cut in two can still be marked (SPEC §5.1).
 import { postSegment } from '../api/client';
 import { pieceText } from '../lib/utterances';
-import type { Scenario } from '../content/topics';
+import { freeFields, type Scenario } from '../content/topics';
 import type { SegmentResult } from '../shared/api';
 import { floatToWavBase64 } from './wav';
 
@@ -79,7 +79,7 @@ export class SegmentQueue {
           audience: this.scenario.audience,
           audioBase64,
           context: this.context(seq),
-          ...(this.scenario.topic === 'free' ? { title: this.scenario.title } : {}),
+          ...freeFields(this.scenario),
           ...(this.carry(seq, utt) ? { carry: this.carry(seq, utt) } : {}),
         },
         AbortSignal.timeout(TIMEOUT_MS),

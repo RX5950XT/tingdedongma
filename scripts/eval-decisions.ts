@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { decisions, noulOf } from '../lib/server/openrouter.js';
 import { decisionState, QUESTION_SETS } from '../lib/server/prompts.js';
 import { THRESHOLDS } from '../lib/server/thresholds.js';
-import { TOPICS, type AudienceId, type TopicId } from '../src/content/topics.js';
+import { AUDIENCES, TOPICS, type AudienceId, type TopicId } from '../src/content/topics.js';
 
 interface Item {
   audience: AudienceId;
@@ -84,7 +84,7 @@ async function runOnce(model: string, set: SetId): Promise<RunResult> {
         } else questions[`p${k}_pressure`] = q.pressure(it.candidate);
       });
       try {
-        const body = { model, state: decisionState(g.audience, TOPICS[g.topic].title, g.sentence), questions, provider: { data_collection: 'deny' } };
+        const body = { model, state: decisionState(AUDIENCES[g.audience].description, TOPICS[g.topic].title, g.sentence), questions, provider: { data_collection: 'deny' } };
         // Some providers rate-limit bursts (429); retry twice with a pause instead of losing the group.
         const r = await decisions(body, 20_000)
           .catch(() => new Promise((ok) => setTimeout(ok, 2000)).then(() => decisions(body, 20_000)))

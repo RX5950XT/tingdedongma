@@ -4,12 +4,12 @@
 // Also here: silence rescue (§4.8-3), the expert script to read (§4.8-2), last try's suggestions (§4.5), mode 2 picture.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { postFollowup } from '../api/client';
-import { DemoBanner, OpenerHints, Waveform } from '../components/bits';
+import { OpenerHints, TopBar, Waveform } from '../components/bits';
 import { ListenerFace, type FaceMood } from '../components/ListenerFace';
 import { MarkedText } from '../components/MarkedText';
 import { Picture } from '../components/Picture';
 import { rescueQuestion } from '../data/experts';
-import { AUDIENCES, TOPICS, type Scenario } from '../content/topics';
+import { audienceOf, freeFields, TOPICS, type Scenario } from '../content/topics';
 import { COPY, reactionFor } from '../copy';
 import { countMarks, MARK_CLASS } from '../lib/marks';
 import { groupRows, joinPieces } from '../lib/utterances';
@@ -129,7 +129,7 @@ function useRescue(st: PracticeState, now: number, scenario: Scenario, recent: s
     const n = done.current.count;
     done.current = { count: n + 1, forEnd: end };
     const fallback = rescueQuestion(scenario.topic, n);
-    postFollowup({ topic: scenario.topic, audience: scenario.audience, recentTranscript: recent.slice(-2), ...(scenario.topic === 'free' ? { title: scenario.title } : {}) }, RESCUE_WAIT_MS)
+    postFollowup({ topic: scenario.topic, audience: scenario.audience, recentTranscript: recent.slice(-2), ...freeFields(scenario) }, RESCUE_WAIT_MS)
       .catch(() => fallback)
       .then((q) => setQuestion(q));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fire once per silence
@@ -142,6 +142,7 @@ interface Props {
   practice: PracticeLike;
   scenario: Scenario;
   finishing: boolean;
+  onBack: () => void;
   onFinish: () => void;
   onDemo: () => void;
   /** Suggestions from the previous try, shown as a reminder (SPEC §4.5). */
@@ -150,10 +151,10 @@ interface Props {
   script?: string;
 }
 
-export function Live({ practice, scenario, finishing, onFinish, onDemo, hints = [], script }: Props) {
+export function Live({ practice, scenario, finishing, onBack, onFinish, onDemo, hints = [], script }: Props) {
   const st: PracticeState = useSyncExternalStore(practice.subscribe, practice.snapshot);
   const openers = TOPICS[scenario.topic].openers;
-  const aud = AUDIENCES[scenario.audience];
+  const aud = audienceOf(scenario);
   const picture = scenario.topic === 'describe_picture';
   const now = useNow(!finishing);
   const talked = st.speakMs + (st.speakingSince ? now - st.speakingSince : 0);
@@ -237,8 +238,10 @@ export function Live({ practice, scenario, finishing, onFinish, onDemo, hints = 
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {practice.demo && <DemoBanner />}
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:py-8">
+      <TopBar onBack={onBack} label="返回">
+        <span className="min-w-0 truncate rounded-full bg-chart-soft px-3 py-1.5 text-[13px] font-bold text-chart-ink">說給{aud.label}聽</span>
+      </TopBar>
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:pt-4 lg:pb-8">
         {/* Phone: pinned listener bar. Laptop: left rail. */}
         <aside className="sticky top-0 z-10 flex flex-col gap-2.5 border-b-2 border-line bg-ground px-5 pt-3 pb-3 lg:top-8 lg:self-start lg:border-0 lg:p-0">
           <div className="flex items-center gap-3 lg:flex-col lg:items-stretch lg:gap-4">

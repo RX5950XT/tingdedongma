@@ -12,5 +12,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["api", "lib", "scripts", "src/content", "src/shared"]
+  "include": ["api", "lib", "scripts", "src/content", "src/shared"],
+  // Imports browser modules (extensionless paths); run with tsx only.
+  "exclude": ["scripts/make-demo-audio.ts"]
 }

@@ -2,7 +2,7 @@
 // The judge decides coverage; if it is unreachable, a keyword check keeps the page useful.
 import { useEffect, useState } from 'react';
 import { postDescribe } from '../api/client';
-import { Panel } from '../components/bits';
+import { Panel, TopBar } from '../components/bits';
 import { Picture } from '../components/Picture';
 import { DEICTIC_TIP, PICTURE_ELEMENTS } from '../content/picture';
 import type { Utterance } from '../lib/utterances';
@@ -30,9 +30,10 @@ interface Props {
   onScore: (covered: number) => void;
   onRetry: () => void;
   onHome: () => void;
+  onBack: () => void;
 }
 
-export function DescribeReport({ run, previous, onScore, onRetry, onHome }: Props) {
+export function DescribeReport({ run, previous, onScore, onRetry, onHome, onBack }: Props) {
   const text = run.map((u) => u.transcript).join('');
   const [result, setResult] = useState<DescribeResponse | null>(text ? null : keywordCoverage(''));
   const pointing = run.flatMap((u) => u.marks);
@@ -69,7 +70,8 @@ export function DescribeReport({ run, previous, onScore, onRetry, onHome }: Prop
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col">
-      <header className="flex flex-col gap-1 px-5 pt-6 lg:px-10 lg:pt-10">
+      <TopBar onBack={onBack} label="回首頁" />
+      <header className="flex flex-col gap-1 px-5 pt-2 lg:px-10 lg:pt-4">
         <span className="text-[13px] font-bold text-chart-ink">說給看不見的朋友聽・公園的一張圖</span>
         <h1 className="m-0 font-round text-[28px] leading-snug font-normal lg:text-[40px]">看不見的朋友，腦中有了這張圖嗎？</h1>
       </header>
