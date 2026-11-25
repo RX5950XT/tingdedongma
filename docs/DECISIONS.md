@@ -52,3 +52,4 @@
 - 2026-11-22｜支援範圍定為 Chrome 與 Edge（桌機與 Android）；Safari／iOS 不列入驗收，既有的 iOS 播放解鎖保留不刪｜使用者只有 Windows 與 Android 裝置，無法實機驗證 Safari；保留解鎖程式不影響其他瀏覽器。
 - 2026-11-22｜重新比較 10 個決策模型後維持 `baseten/bison-1`｜同一份 100 筆標註、mix 題目：bison-1 聽不懂 F1 0.93、不敢問 F1 1.00、兩次結果相同；較便宜的 microsoft-decision-1.1（約 1/3 價）F1 0.85／0.93，liquid d1.2、pplx v1.2 等兩次結果會變；heygen-decision-1-turbo AUC 略高但 F1 較低且貴 2.5 倍；gemini-decision-1 被帳號隱私設定擋下。每次練習只省約 NT$0.04，換模型還要重調門檻，不划算。
 - 2026-11-22｜`PRODUCT.md` 搬到 `docs/`，`DESIGN.md` 留在根目錄｜使用者要求；設計工具（impeccable）只讀根目錄的 `PRODUCT.md`，之後做介面設計時要手動把 `docs/PRODUCT.md` 給它。
+- 2026-11-25｜示範改成四步導覽（第一次說 → 報告 → 換個說法 → 前後比一比），說話步驟播完自動進下一頁，報告／對照頁由上方橫幅的「下一步」帶著走；示範用預錄語音（`public/demo/`，`scripts/make-demo-audio.ts` 產生），執行時仍不呼叫 AI；入口移到首頁範例下方；頁尾使用建議與隱私句刪除｜使用者要求：示範要完整、入口要好找、頁尾文字拿掉。取代 11-22「TTS 不在示範模式出現」。
