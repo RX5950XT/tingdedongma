@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<!-- Title cards for the intro video (1920×1080 each). Rendered to PNG by video/cards.cjs. Bottom 150px stays clear for subtitles. -->
+<link rel="stylesheet" href="../node_modules/@fontsource/huninn/index.css">
+<style>
+  :root { --ground:#f4f7fb; --paper:#fff; --ink:#0f1e3a; --ink2:#2c3b57; --muted:#4d5b75; --line:#d5dce8; --line2:#b3bfd3; --well:#e8edf5;
+    --chart:#1f4fa3; --chart-ink:#153a7c; --chart-soft:#e3eaf7; --chart-mist:#c8d6ef; --night:#0d2552;
+    --leaf:#1f7a48; --leaf-soft:#e0f1e7; --term:#ea580c; --term-ink:#9a3412; --term-bg:#ffe8d6; --soft:#7c3aed; --soft-ink:#5b21b6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #888; font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; color: var(--ink); }
+  section { width: 1920px; height: 1080px; position: relative; overflow: hidden; background: var(--ground); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 150px; margin-bottom: 20px; }
+  .round { font-family: "Huninn", "Microsoft JhengHei", sans-serif; }
+  .chip { display: inline-block; padding: 8px 22px; border-radius: 999px; font-size: 30px; font-weight: 700; }
+  .panel { background: var(--paper); border: 3px solid var(--chart); border-radius: 28px; overflow: hidden; }
+  .band { background: var(--chart); color: #fff; font-size: 30px; font-weight: 700; padding: 16px 36px; }
+  .cell { display: inline-block; width: 1.05em; height: 1.05em; margin: 0 .04em; vertical-align: -.16em; border: 3px solid var(--line2); border-radius: 6px;
+    background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat, linear-gradient(var(--line), var(--line)) center / 2px 100% no-repeat, var(--paper); }
+  .jargon { color: var(--term-ink); background: var(--term-bg); border-bottom: 6px solid var(--term); }
+  .maybe { color: var(--term-ink); border-bottom: 6px dashed var(--term); }
+  .pressure { color: var(--soft-ink); text-decoration: underline wavy var(--soft); text-decoration-thickness: 3px; text-underline-offset: 12px; }
+  .ghost { opacity: 0; }
+  .src { position: absolute; right: 80px; bottom: 170px; font-size: 24px; color: var(--muted); }
+  .arrow { font-size: 56px; color: var(--chart); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- 1. Hook: what you said → what the child heard -->
+<section id="hook-a">
+  <div style="width:1500px">
+    <span class="chip" style="background:var(--chart-soft);color:var(--chart-ink)">你說的</span>
+    <p class="round" style="font-size:76px;margin:28px 0 0;line-height:1.35">三好四給其實很簡單，就是身口意的實踐。</p>
+    <div class="ghost" style="margin-top:80px">
+      <span class="chip" style="background:var(--term-bg);color:var(--term-ink)">孩子聽到的</span>
+      <p class="round" style="font-size:76px;margin:28px 0 0;line-height:1.35">三好四給其實很簡單，就是<span class="cell"></span><span class="cell"></span><span class="cell"></span>的<span class="cell"></span><span class="cell"></span>。</p>
+    </div>
+  </div>
+</section>
+<section id="hook-b">
+  <div style="width:1500px">
+    <span class="chip" style="background:var(--chart-soft);color:var(--chart-ink)">你說的</span>
+    <p class="round" style="font-size:76px;margin:28px 0 0;line-height:1.35">三好四給<span class="pressure">其實很簡單</span>，就是<span class="jargon">身口意</span>的<span class="maybe">實踐</span>。</p>
+    <div style="margin-top:80px">
+      <span class="chip" style="background:var(--term-bg);color:var(--term-ink)">孩子聽到的</span>
+      <p class="round" style="font-size:76px;margin:28px 0 0;line-height:1.35">三好四給其實很簡單，就是<span class="cell"></span><span class="cell"></span><span class="cell"></span>的<span class="cell"></span><span class="cell"></span>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Tapping experiment (Newton, 1990) -->
+<section id="tap-a">
+  <p style="font-size:34px;font-weight:700;color:var(--muted);margin:0 0 56px">敲節奏・猜歌名</p>
+  <div style="display:flex;gap:120px;align-items:stretch">
+    <div class="panel" style="width:640px;text-align:center;padding:56px 40px">
+      <div style="font-size:34px;font-weight:700;color:var(--ink2)">敲的人以為</div>
+      <div class="round" style="font-size:200px;line-height:1.1;color:var(--chart)">50%</div>
+      <div style="font-size:32px;color:var(--muted)">對方能猜中一半</div>
+    </div>
+    <div class="panel ghost" style="width:640px;text-align:center;padding:56px 40px;border-color:var(--term)">
+      <div style="font-size:34px;font-weight:700;color:var(--ink2)">實際上</div>
+      <div class="round" style="font-size:200px;line-height:1.1;color:var(--term)">2.5%</div>
+      <div style="font-size:32px;color:var(--muted)">120 首只猜中 3 首</div>
+    </div>
+  </div>
+  <div class="src">Newton, 1990（史丹佛大學）</div>
+</section>
+<section id="tap-b">
+  <p style="font-size:34px;font-weight:700;color:var(--muted);margin:0 0 56px">敲節奏・猜歌名</p>
+  <div style="display:flex;gap:120px;align-items:stretch">
+    <div class="panel" style="width:640px;text-align:center;padding:56px 40px">
+      <div style="font-size:34px;font-weight:700;color:var(--ink2)">敲的人以為</div>
+      <div class="round" style="font-size:200px;line-height:1.1;color:var(--chart)">50%</div>
+      <div style="font-size:32px;color:var(--muted)">對方能猜中一半</div>
+    </div>
+    <div class="panel" style="width:640px;text-align:center;padding:56px 40px;border-color:var(--term)">
+      <div style="font-size:34px;font-weight:700;color:var(--ink2)">實際上</div>
+      <div class="round" style="font-size:200px;line-height:1.1;color:var(--term)">2.5%</div>
+      <div style="font-size:32px;color:var(--muted)">120 首只猜中 3 首</div>
+    </div>
+  </div>
+  <div class="src">Newton, 1990（史丹佛大學）</div>
+</section>
+
+<!-- 3. Brand -->
+<section id="brand">
+  <svg width="200" height="200" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#1F4FA3"/><path d="M13.5 16.5a6.5 6.5 0 1 1 10.6 5c-2.3 1.8-3.6 3-3.6 5.6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M17.6 16.6a2.6 2.6 0 0 1 4.6-1.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/><circle cx="20.5" cy="32" r="2.6" fill="#FDBA74"/></svg>
+  <h1 class="round" style="font-size:150px;font-weight:400;margin:40px 0 0;letter-spacing:.04em">聽得懂嗎？</h1>
+  <p class="round" style="font-size:56px;margin:16px 0 0;color:var(--chart-ink)">讓好意被聽懂</p>
+  <p style="font-size:34px;margin:56px 0 0;color:var(--muted)">AI 站在<b style="color:var(--ink)">聽的人</b>那一邊</p>
+</section>
+
+<!-- 4. Two models -->
+<section id="ai-a">
+  <p style="font-size:34px;font-weight:700;color:var(--muted);margin:0 0 60px">兩種模型分工</p>
+  <div style="display:flex;align-items:center;gap:22px">
+    <div class="panel" style="width:270px;border-color:var(--line2);border-width:2px">
+      <div style="padding:34px 30px;text-align:center"><div style="font-size:38px;font-weight:700">你說的話</div><div style="font-size:26px;color:var(--muted);margin-top:14px">停頓一下<br>切成一句</div></div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="panel" style="width:420px">
+      <div class="band">生成模型・提案</div>
+      <div style="padding:26px 30px"><div style="font-size:30px;font-weight:700">聽寫，並提出<br>可能卡住的詞句</div><div style="font-size:21px;color:var(--muted);margin-top:14px;white-space:nowrap">Gemini 3.1 Flash Lite｜目標：不漏</div></div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="panel" style="width:420px;border-color:var(--night)">
+      <div class="band" style="background:var(--night)">決策模型・裁判</div>
+      <div style="padding:26px 30px"><div style="font-size:30px;font-weight:700">算出機率，<br>超過門檻才標</div><div style="font-size:24px;color:var(--muted);margin-top:14px">bison-1｜目標：標得準</div></div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="panel" style="width:270px;border-color:var(--line2);border-width:2px">
+      <div style="padding:34px 30px;text-align:center"><div style="font-size:38px;font-weight:700"><span class="jargon">標記</span></div><div style="font-size:26px;color:var(--muted);margin-top:14px">附上<br>白話說法</div></div>
+    </div>
+  </div>
+  <div class="ghost" style="display:flex;gap:28px;margin-top:70px">
+    <span class="chip" style="background:var(--leaf-soft);color:var(--leaf)">同一句問兩次，結果差 0.000</span>
+    <span class="chip" style="background:var(--chart-soft);color:var(--chart-ink)">不存錄音・不存逐字稿</span>
+  </div>
+</section>
+<section id="ai-b">
+  <p style="font-size:34px;font-weight:700;color:var(--muted);margin:0 0 60px">兩種模型分工</p>
+  <div style="display:flex;align-items:center;gap:22px">
+    <div class="panel" style="width:270px;border-color:var(--line2);border-width:2px">
+      <div style="padding:34px 30px;text-align:center"><div style="font-size:38px;font-weight:700">你說的話</div><div style="font-size:26px;color:var(--muted);margin-top:14px">停頓一下<br>切成一句</div></div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="panel" style="width:420px">
+      <div class="band">生成模型・提案</div>
+      <div style="padding:26px 30px"><div style="font-size:30px;font-weight:700">聽寫，並提出<br>可能卡住的詞句</div><div style="font-size:21px;color:var(--muted);margin-top:14px;white-space:nowrap">Gemini 3.1 Flash Lite｜目標：不漏</div></div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="panel" style="width:420px;border-color:var(--night)">
+      <div class="band" style="background:var(--night)">決策模型・裁判</div>
+      <div style="padding:26px 30px"><div style="font-size:30px;font-weight:700">算出機率，<br>超過門檻才標</div><div style="font-size:24px;color:var(--muted);margin-top:14px">bison-1｜目標：標得準</div></div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="panel" style="width:270px;border-color:var(--line2);border-width:2px">
+      <div style="padding:34px 30px;text-align:center"><div style="font-size:38px;font-weight:700"><span class="jargon">標記</span></div><div style="font-size:26px;color:var(--muted);margin-top:14px">附上<br>白話說法</div></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:28px;margin-top:70px">
+    <span class="chip" style="background:var(--leaf-soft);color:var(--leaf)">同一句問兩次，結果差 0.000</span>
+    <span class="chip" style="background:var(--chart-soft);color:var(--chart-ink)">不存錄音・不存逐字稿</span>
+  </div>
+</section>
+
+<!-- 5. 三好四給 -->
+<section id="sanhao">
+  <p class="round" style="font-size:64px;margin:0 0 50px">把三好四給，放進說話裡</p>
+  <div style="display:grid;grid-template-columns:repeat(2,760px);gap:26px 40px">
+    <div class="panel" style="padding:26px 34px"><b style="font-size:34px;color:var(--chart-ink)">說好話</b><div style="font-size:28px;margin-top:10px;color:var(--ink2)">標出讓人不敢問的語氣，給可以直接說的說法</div></div>
+    <div class="panel" style="padding:26px 34px"><b style="font-size:34px;color:var(--chart-ink)">給人信心</b><div style="font-size:28px;margin-top:10px;color:var(--ink2)">先肯定再提醒；只標詞句，不評人、不打分數</div></div>
+    <div class="panel" style="padding:26px 34px"><b style="font-size:34px;color:var(--chart-ink)">做好事</b><div style="font-size:28px;margin-top:10px;color:var(--ink2)">把好意換成對方接得住的說法</div></div>
+    <div class="panel" style="padding:26px 34px"><b style="font-size:34px;color:var(--chart-ink)">給人希望</b><div style="font-size:28px;margin-top:10px;color:var(--ink2)">每個卡點都附白話說法，下一次會更好</div></div>
+    <div class="panel" style="padding:26px 34px"><b style="font-size:34px;color:var(--chart-ink)">存好心</b><div style="font-size:28px;margin-top:10px;color:var(--ink2)">開口前先猜對方能聽懂幾成，替聽的人著想</div></div>
+    <div class="panel" style="padding:26px 34px"><b style="font-size:34px;color:var(--chart-ink)">給人歡喜・給人方便</b><div style="font-size:28px;margin-top:10px;color:var(--ink2)">聽眾從疑惑變微笑；免登入，打開就能用</div></div>
+  </div>
+</section>
+
+<!-- 6. End -->
+<section id="end">
+  <div style="display:flex;align-items:center;gap:110px">
+    <div>
+      <div style="display:flex;align-items:center;gap:34px">
+        <svg width="150" height="150" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#1F4FA3"/><path d="M13.5 16.5a6.5 6.5 0 1 1 10.6 5c-2.3 1.8-3.6 3-3.6 5.6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M17.6 16.6a2.6 2.6 0 0 1 4.6-1.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/><circle cx="20.5" cy="32" r="2.6" fill="#FDBA74"/></svg>
+        <div><div class="round" style="font-size:110px;line-height:1.1">聽得懂嗎？</div><div class="round" style="font-size:48px;color:var(--chart-ink);margin-top:8px">讓好意被聽懂</div></div>
+      </div>
+      <p style="font-size:52px;font-weight:700;margin:70px 0 0;color:var(--chart)">tingdedongma.vercel.app</p>
+      <p style="font-size:30px;margin:18px 0 0;color:var(--muted)">免登入・手機或筆電・Chrome／Edge</p>
+    </div>
+    <div class="panel" style="padding:26px;border-width:3px;text-align:center">
+      <img src="build/qr.png" width="360" height="360" style="display:block">
+      <div style="font-size:26px;color:var(--muted);margin-top:10px">手機掃描直接開啟</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

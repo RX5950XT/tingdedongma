@@ -21,8 +21,8 @@
 ## 待辦
 - [ ] 使用者用 Android Chrome 實測完整流程（含 TTS 播放、存詞卡圖片）。支援範圍只到 Chrome／Edge，不測 Safari
 - [ ] 標註資料若要在說明書引用數字：找 2–3 人複核 `eval/labeled.jsonl`
-- [ ] 前後測 8–10 人：`eval/pretest-form.md`
-- [ ] 說明書：草稿 `docs/作品說明書-草稿.docx`（官方範本、5 頁、內文約 3300 字，內文放在表格外（放在儲存格裡部分檢視器只顯示一頁）；黃底【待補】＝團隊名稱、其他開發用 AI 工具、前後測結果），送件交 PDF（≤10 頁、≤10MB）
+- [ ] 說明書：草稿 `docs/作品說明書-草稿.docx`（官方範本、7 頁、內文約 4200 字、各大題分小標，內文放在表格外（放在儲存格裡部分檢視器只顯示一頁）；黃底【待補】只剩團隊名稱；開發用 AI 工具只有 Claude Code；不放真人前後測（使用者決定），用合成語音實測結果），送件交 PDF（≤10 頁、≤10MB）
+- [ ] 影片：草稿 `docs/介紹影片-草稿.mp4`（2:57、1080p、約 19MB）。重做：`node video/rec.cjs <url> demo|describe video/build/<name> [wav]` 錄真實畫面 → `npx tsx --env-file=.env.local video/narrate.ts`（旁白 Gemini TTS＋Kore，台詞在 `video/narration.json`）→ `node video/cards.cjs`（標題卡 `video/cards.html`）→ `python video/compose.py`（時間軸、字幕、混音）。模式二是真的呼叫 AI，每次結果可能不同
 - [ ] 12/01–12/23 不推新版（使用者決定不演練 Rollback）
 
 ## 本機開發

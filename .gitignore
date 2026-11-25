@@ -35,3 +35,6 @@ eval/phase0/
 
 # VAD assets copied from node_modules at build time
 public/vad/
+
+# intro video build output (frames, voice, renders)
+video/build/
